@@ -1,0 +1,258 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowUpRight, CircleAlert, CircleCheck, Info, LoaderCircle, Send } from 'lucide-react'
+import Container from './ui/Container'
+import SectionHeading from './ui/SectionHeading'
+import Reveal from './ui/Reveal'
+import Button from './ui/Button'
+import SocialIcon, { prettyUrl } from './ui/SocialIcon'
+import { contact, socials } from '../data/profile'
+
+/**
+ * Form delivery:
+ * - If VITE_CONTACT_ENDPOINT is set (e.g. a Formspree URL), the form POSTs JSON there.
+ * - Otherwise, if `contact.email` is set, it opens the visitor's email app with the message filled in.
+ * - Otherwise, it explains that the form isn't connected yet.
+ */
+const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
+
+const EMPTY = { name: '', email: '', subject: '', message: '' }
+
+function validate(values) {
+  const errors = {}
+  if (!values.name.trim()) errors.name = 'Please enter your name.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
+  if (!values.subject.trim()) errors.subject = 'Please add a subject.'
+  if (values.message.trim().length < 10) errors.message = 'Your message should be at least 10 characters.'
+  return errors
+}
+
+const channels = [
+  {
+    id: 'email',
+    label: 'Email',
+    url: contact.email ? `mailto:${contact.email}` : '',
+    display: contact.email,
+  },
+  ...socials,
+]
+
+function ChannelLink({ channel }) {
+  const content = (
+    <>
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-white/[0.03] text-muted transition-colors group-hover:border-accent/40 group-hover:text-fg">
+        <SocialIcon id={channel.id} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-fg">{channel.label}</span>
+        <span className="block truncate font-mono text-xs text-dim">
+          {channel.url ? channel.display || prettyUrl(channel.url) : 'Link coming soon'}
+        </span>
+      </span>
+    </>
+  )
+
+  if (!channel.url) {
+    return (
+      <div className="flex items-center gap-4 rounded-xl border border-dashed border-line p-3.5 opacity-70">
+        {content}
+      </div>
+    )
+  }
+
+  const external = !channel.url.startsWith('mailto:')
+  return (
+    <a
+      href={channel.url}
+      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+      className="group flex items-center gap-4 rounded-xl border border-line bg-surface/40 p-3.5 transition-colors hover:border-white/15 hover:bg-white/[0.03]"
+    >
+      {content}
+      <ArrowUpRight
+        className="size-4 text-dim transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg"
+        aria-hidden="true"
+      />
+    </a>
+  )
+}
+
+function Field({ id, label, error, as = 'input', ...props }) {
+  const Tag = as
+  const describedBy = error ? `${id}-error` : undefined
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-fg/90">
+        {label}
+      </label>
+      <Tag
+        id={id}
+        name={id}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        className={`w-full rounded-lg border bg-ink/60 px-4 text-[15px] text-fg transition-[border-color,box-shadow] outline-none placeholder:text-dim focus:ring-4 ${
+          as === 'textarea' ? 'min-h-36 resize-y py-3' : 'h-12'
+        } ${
+          error
+            ? 'border-bug/60 focus:border-bug focus:ring-bug/15'
+            : 'border-line hover:border-white/15 focus:border-accent/70 focus:ring-accent/15'
+        }`}
+        {...props}
+      />
+      {error && (
+        <p id={describedBy} className="mt-1.5 text-xs text-bug">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+const statusStyles = {
+  success: { icon: CircleCheck, cls: 'border-ok/25 bg-ok/[0.06] text-ok' },
+  error: { icon: CircleAlert, cls: 'border-bug/25 bg-bug/[0.06] text-bug' },
+  info: { icon: Info, cls: 'border-accent/25 bg-accent/[0.06] text-fg/85' },
+}
+
+export default function Contact() {
+  const [values, setValues] = useState(EMPTY)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState(null) // { type, message }
+  const sending = status?.type === 'sending'
+
+  const update = (e) => {
+    const { name, value } = e.target
+    setValues((v) => ({ ...v, [name]: value }))
+    if (errors[name]) setErrors((errs) => ({ ...errs, [name]: undefined }))
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const found = validate(values)
+    setErrors(found)
+    const firstInvalid = Object.keys(found)[0]
+    if (firstInvalid) {
+      form.elements[firstInvalid]?.focus()
+      return
+    }
+    // Honeypot: real visitors never fill this hidden field
+    if (form.elements._gotcha?.value) return
+
+    if (!ENDPOINT) {
+      if (contact.email) {
+        const body = `${values.message}\n\n${values.name} (${values.email})`
+        window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`
+        setStatus({ type: 'success', message: 'Your email app should open with the message ready to send.' })
+      } else {
+        setStatus({
+          type: 'info',
+          message: "This form isn't connected to an email service yet. Please reach out through the links on this page.",
+        })
+      }
+      return
+    }
+
+    setStatus({ type: 'sending' })
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(values),
+      })
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+      setValues(EMPTY)
+      setStatus({ type: 'success', message: "Thanks! Your message has been sent. I'll get back to you soon." })
+    } catch {
+      setStatus({ type: 'error', message: 'Something went wrong while sending. Please try again in a moment.' })
+    }
+  }
+
+  const StatusIcon = status && statusStyles[status.type]?.icon
+
+  return (
+    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden py-24 md:py-32">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-1/2 h-[420px] w-[900px] max-w-[160vw] -translate-x-1/2 translate-y-1/2 rounded-full bg-accent/[0.1] blur-[130px]"
+      />
+      <Container className="relative">
+        <SectionHeading
+          id="contact-title"
+          index="06"
+          label="contact"
+          title="Let's Build Something Together."
+          description="Have a project idea, collaboration opportunity, or just want to talk about technology? Feel free to reach out."
+        />
+
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+          <Reveal>
+            <h3 className="mb-4 font-mono text-xs tracking-wide text-dim uppercase">Find me online</h3>
+            <ul className="space-y-3">
+              {channels.map((channel) => (
+                <li key={channel.id}>
+                  <ChannelLink channel={channel} />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-2xl border border-line bg-surface/60 p-6 backdrop-blur-sm sm:p-8"
+              aria-describedby={status?.message ? 'form-status' : undefined}
+            >
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field id="name" label="Name" autoComplete="name" placeholder="Your name" value={values.name} onChange={update} error={errors.name} />
+                <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={update} error={errors.email} />
+              </div>
+              <div className="mt-5">
+                <Field id="subject" label="Subject" placeholder="What's this about?" value={values.subject} onChange={update} error={errors.subject} />
+              </div>
+              <div className="mt-5">
+                <Field id="message" label="Message" as="textarea" rows={5} placeholder="Tell me a little about your idea or question…" value={values.message} onChange={update} error={errors.message} />
+              </div>
+
+              {/* Spam honeypot, hidden from people and screen readers */}
+              <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+
+              <div className="mt-7 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-dim">All fields are required.</p>
+                <Button type="submit" size="lg" disabled={sending} className="w-full sm:w-auto">
+                  {sending ? (
+                    <>
+                      <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                      Sending…
+                    </>
+                  ) : (
+                    <>
+                      Send Message
+                      <Send className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              <div aria-live="polite" id="form-status">
+                <AnimatePresence>
+                  {status?.message && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className={`mt-5 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${statusStyles[status.type].cls}`}
+                    >
+                      <StatusIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                      {status.message}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+            </form>
+          </Reveal>
+        </div>
+      </Container>
+    </section>
+  )
+}

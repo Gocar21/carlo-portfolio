@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0a;
+  --color-surface: #111113;
+  --color-surface-2: #16161a;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-fg: #ededed;
+  --color-muted: #a1a1aa;
+  --color-dim: #71717a;
+  --color-accent: #4d8dff;
+  --color-accent-hover: #6b9fff;
+  --color-ok: #4ade80;
+  --color-bug: #f87171;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgb(77 141 255 / 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Faint engineering grid used behind the hero */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Brighter, accent-tinted grid revealed around the cursor in the hero */
+  .bg-grid-accent {
+    background-image:
+      linear-gradient(to right, rgb(77 141 255 / 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(77 141 255 / 0.35) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(260px circle at var(--hx, -999px) var(--hy, -999px), black, transparent 75%);
+    mask-image: radial-gradient(260px circle at var(--hx, -999px) var(--hy, -999px), black, transparent 75%);
+  }
+
+  /* Hidden bugs twitch now and then so sharp eyes can spot them */
+  .bug-idle {
+    animation: bug-wiggle 7s ease-in-out infinite;
+  }
+
+  /* Easter egg: outlines every element, like CSS debugging (components/DebugMode.jsx) */
+  .debug-mode body *:not(svg *):not([data-debug-ui]):not([data-debug-ui] *) {
+    outline: 1px dashed rgb(248 113 113 / 0.3) !important;
+    outline-offset: -1px;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+
+  /* Cursor-following glow for cards (see components/ui/Spotlight.jsx) */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(77 141 255 / 0.09),
+      transparent 45%
+    );
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 0.95em;
+    margin-left: 3px;
+    vertical-align: -0.1em;
+    background: var(--color-accent);
+    animation: caret-blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes bug-wiggle {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0) translateX(0);
+  }
+  90% {
+    transform: rotate(-16deg) translateX(-1px);
+  }
+  92% {
+    transform: rotate(14deg) translateX(1px);
+  }
+  94% {
+    transform: rotate(-10deg);
+  }
+  96% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,27 @@
+/**
+ * Tiny window-event bus so loosely related components (terminal, command
+ * palette, project grid) can talk without prop drilling.
+ */
+export const EVENTS = {
+  openProject: 'portfolio:open-project', // detail: project id
+  openPalette: 'portfolio:open-palette',
+  focusTerminal: 'portfolio:focus-terminal',
+  openGame: 'portfolio:open-game',
+  toggleDebug: 'portfolio:toggle-debug',
+}
+
+export function emit(name, detail) {
+  window.dispatchEvent(new CustomEvent(name, { detail }))
+}
+
+export function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Smooth-scrolls to a section by id. Returns false if it doesn't exist. */
+export function scrollToSection(id) {
+  const el = document.getElementById(id)
+  if (!el) return false
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  return true
+}
