@@ -1,135 +1,151 @@
-import { useRef } from 'react'
 import { motion } from 'framer-motion'
-import HiddenBug from './bughunt/HiddenBug'
-import { ArrowRight, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowRight, MapPin } from 'lucide-react'
 import Container from './ui/Container'
 import Button from './ui/Button'
+import Magnetic from './ui/Magnetic'
+import SplitText from './ui/SplitText'
 import HeroVisual from './HeroVisual'
+import HeroField from './HeroField'
+import HiddenBug from './bughunt/HiddenBug'
 import { profile } from '../data/profile'
 import { useTypewriter } from '../hooks/useTypewriter'
+import { useClock } from '../hooks/useClock'
+import { useIntro } from '../context/IntroContext'
 
 const SUBTITLE = 'Building, Testing, and Exploring Digital Experiences.'
 const EASE = [0.22, 1, 0.36, 1]
 
 const item = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
 }
 
-export default function Hero() {
-  const { output, done } = useTypewriter(SUBTITLE, { delay: 700 })
-  const glowRef = useRef(null)
+const FOCUS = ['Development', 'Quality Assurance', 'Game Testing']
 
-  // Light up the grid around the mouse pointer
-  const handlePointerMove = (e) => {
-    if (e.pointerType !== 'mouse' || !glowRef.current) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    glowRef.current.style.setProperty('--hx', `${e.clientX - rect.left}px`)
-    glowRef.current.style.setProperty('--hy', `${e.clientY - rect.top}px`)
-  }
+export default function Hero() {
+  const { done: introDone } = useIntro()
+  const time = useClock(profile.timeZone)
+  const { output, done } = useTypewriter(SUBTITLE, { delay: 1100, enabled: introDone })
+  const state = introDone ? 'show' : 'hidden'
 
   return (
     <section
       id="home"
       aria-labelledby="hero-title"
-      onPointerMove={handlePointerMove}
-      className="group/hero relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 md:pt-32"
+      className="relative flex min-h-[100svh] flex-col overflow-hidden pt-24 pb-8 md:pt-28"
     >
-      {/* Background: grid + cursor glow + soft light */}
+      {/* Background: interactive dot field + soft light */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black_20%,transparent_75%)]" />
-        <div
-          ref={glowRef}
-          className="bg-grid-accent absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/hero:opacity-100"
-        />
-        <div className="absolute -top-48 left-1/2 h-[520px] w-[900px] max-w-[160vw] -translate-x-1/2 rounded-full bg-accent/[0.13] blur-[130px]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
+        <HeroField />
+        <div className="absolute -top-56 left-1/2 h-[560px] w-[960px] max-w-[170vw] -translate-x-1/2 rounded-full bg-accent/[0.14] blur-[140px]" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-ink" />
       </div>
 
-      <Container className="relative grid grid-cols-1 items-center gap-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
+      <Container className="relative flex flex-1 flex-col">
+        {/* Meta row */}
         <motion.div
-          className="min-w-0"
           initial="hidden"
-          animate="show"
-          variants={{ show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } } }}
+          animate={state}
+          variants={item}
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5 font-mono text-[11px] tracking-wide text-dim uppercase"
         >
-          {profile.status && (
-            <motion.p
-              variants={item}
-              className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/[0.03] py-1.5 pr-3.5 pl-3 text-xs text-muted"
-            >
+          {profile.status ? (
+            <span className="inline-flex items-center gap-2.5 normal-case">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-ok opacity-60" />
                 <span className="relative inline-flex size-2 rounded-full bg-ok" />
               </span>
-              {profile.status}
-            </motion.p>
+              <span className="text-muted">{profile.status}</span>
+            </span>
+          ) : (
+            <span />
           )}
-
-          <motion.h1
-            id="hero-title"
-            variants={item}
-            className="font-display text-5xl leading-[1.02] font-semibold tracking-tight text-fg sm:text-6xl lg:text-7xl"
-          >
-            Hi, I'm{' '}
-            <span className="bg-gradient-to-r from-white via-white to-accent bg-clip-text text-transparent">
-              {profile.firstName}.
-            </span>
-          </motion.h1>
-
-          <motion.p
-            variants={item}
-            className="relative mt-5 max-w-xl font-display text-xl leading-snug font-medium text-fg/85 sm:text-2xl"
-          >
-            <span className="sr-only">{SUBTITLE}</span>
-            {/* Invisible copy reserves space so typing never shifts the layout */}
-            <span aria-hidden="true" className="invisible">
-              {SUBTITLE}
-            </span>
-            <span aria-hidden="true" className="absolute inset-0">
-              {output}
-              <span className={`caret ${done ? 'opacity-0 transition-opacity delay-[1500ms] duration-500' : ''}`} />
-            </span>
-          </motion.p>
-
-          <motion.p variants={item} className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
-            I'm an IT student passionate about software development, quality assurance, and technology. I enjoy
-            turning ideas into functional applications and finding ways to make software better.
-          </motion.p>
-
-          <motion.div variants={item} className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button href="#projects" size="lg">
-              Explore My Projects
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </Button>
-            <Button href="#contact" size="lg" variant="secondary">
-              Contact Me
-            </Button>
-          </motion.div>
-
-          <motion.p variants={item} className="mt-9 flex items-center gap-2 font-mono text-xs text-dim">
+          <span className="inline-flex items-center gap-2">
             <MapPin className="size-3.5" aria-hidden="true" />
             Based in {profile.location}
-            <HiddenBug id="hero" className="ml-1" />
-          </motion.p>
+            <span className="hidden text-white/20 sm:inline">/</span>
+            <span className="hidden tabular-nums sm:inline">{time} GMT+8</span>
+            <HiddenBug id="hero" className="-my-1" />
+          </span>
         </motion.div>
 
-        <HeroVisual />
-      </Container>
+        <div className="grid flex-1 grid-cols-1 items-center gap-14 py-12 md:py-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
+          <motion.div
+            className="min-w-0"
+            initial="hidden"
+            animate={state}
+            variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
+          >
+            <h1
+              id="hero-title"
+              className="font-display text-[3.75rem] leading-[0.9] font-semibold tracking-[-0.05em] text-fg sm:text-8xl lg:text-[7rem] xl:text-[8rem]"
+            >
+              <SplitText text="Hi, I'm" className="block" />{' '}
+              <SplitText
+                text="Carlo."
+                className="block"
+                wordClassName="bg-gradient-to-r from-white via-white to-accent bg-clip-text pr-[0.06em] text-transparent"
+              />
+            </h1>
 
-      <a
-        href="#about"
-        className="absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[11px] tracking-widest text-dim uppercase transition-colors hover:text-muted md:flex"
-      >
-        Scroll
-        <span className="relative h-9 w-px overflow-hidden bg-line">
-          <motion.span
-            className="absolute inset-x-0 top-0 h-3 bg-accent"
-            animate={{ y: [-12, 36] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </span>
-      </a>
+            <motion.p
+              variants={item}
+              className="relative mt-7 max-w-xl font-display text-xl leading-snug font-medium text-fg/85 sm:text-2xl"
+            >
+              <span className="sr-only">{SUBTITLE}</span>
+              {/* Invisible copy reserves space so typing never shifts the layout */}
+              <span aria-hidden="true" className="invisible">
+                {SUBTITLE}
+              </span>
+              <span aria-hidden="true" className="absolute inset-0">
+                {output}
+                <span className={`caret ${done ? 'opacity-0 transition-opacity delay-[1500ms] duration-500' : ''}`} />
+              </span>
+            </motion.p>
+
+            <motion.p variants={item} className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
+              I'm an IT student passionate about software development, quality assurance, and technology. I enjoy
+              turning ideas into functional applications and finding ways to make software better.
+            </motion.p>
+
+            <motion.div variants={item} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Magnetic className="w-full sm:w-auto">
+                <Button href="#projects" size="lg" className="w-full">
+                  Explore My Projects
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Button>
+              </Magnetic>
+              <Magnetic className="w-full sm:w-auto">
+                <Button href="#contact" size="lg" variant="secondary" className="w-full">
+                  Contact Me
+                </Button>
+              </Magnetic>
+            </motion.div>
+          </motion.div>
+
+          <HeroVisual ready={introDone} />
+        </div>
+
+        {/* Bottom row */}
+        <motion.div
+          initial="hidden"
+          animate={state}
+          variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay: 1.1, duration: 0.8 } } }}
+          className="hidden items-center justify-between border-t border-line pt-5 font-mono text-[11px] tracking-wide text-dim uppercase md:flex"
+        >
+          <ul className="flex gap-8">
+            {FOCUS.map((f, i) => (
+              <li key={f}>
+                <span className="text-white/25">({String(i + 1).padStart(2, '0')})</span> {f}
+              </li>
+            ))}
+          </ul>
+          <a href="#about" className="group inline-flex items-center gap-2 transition-colors hover:text-fg">
+            Scroll to explore
+            <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+          </a>
+        </motion.div>
+      </Container>
     </section>
   )
 }

@@ -57,6 +57,12 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | **Debug Mode easter egg** | Konami code ↑↑↓↓←→←→BA, terminal `debug`, palette | `components/DebugMode.jsx`. |
 | **Skill map** | Skills section (tablet & desktop) | Built automatically from `data/skills.js`; "used in" comes from project `tech` and journey `tags`. |
 | Cursor grid glow, 3D card tilt, scroll progress bar | Hero, project cards, top of page | Disabled automatically for "reduce motion" users. |
+| **Intro preloader** | First visit per browser session | `components/Preloader.jsx` (`DURATION`). |
+| **Smooth scrolling** (Lenis) | Desktop mouse/trackpad | `lib/smoothScroll.js`. Off on touch devices and for reduced motion. Add `data-lenis-prevent` to any element that needs its own inner scrolling. |
+| **Custom cursor** | Desktop | `components/Cursor.jsx`. Opt elements in with `data-cursor="view"` + `data-cursor-label="Open"`. |
+| **Interactive dot field** | Hero background | `components/HeroField.jsx` (`GAP`, `RADIUS`). |
+| **Marquee, scroll-lit statement, word reveals, count-up stats** | Below hero, About, all headings | `Marquee.jsx`, `ui/ScrollText.jsx`, `ui/SplitText.jsx`, `ui/CountUp.jsx`. |
+| **Project index with floating preview** | Projects on desktop (cards on phone/tablet) | `components/projects/ProjectIndex.jsx`. |
 
 ## Connecting the contact form
 

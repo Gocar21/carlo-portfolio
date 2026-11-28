@@ -41,20 +41,25 @@ function ProfileFrame() {
   )
 }
 
-export default function HeroVisual() {
+export default function HeroVisual({ ready = true }) {
   return (
     <motion.div
       className="relative mx-auto w-full min-w-0 max-w-[26rem] sm:max-w-md lg:mr-0 lg:max-w-[29rem]"
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
+      initial={{ opacity: 0, y: 40 }}
+      animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
+      transition={{ duration: 1.1, delay: 0.45, ease: EASE }}
     >
       <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-[2rem] bg-accent/[0.06] blur-3xl" />
-      <div className="ml-auto w-[72%]">
+      <motion.div
+        className="ml-auto w-[72%] overflow-hidden rounded-2xl"
+        initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+        animate={ready ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined}
+        transition={{ duration: 1.2, delay: 0.5, ease: [0.76, 0, 0.24, 1] }}
+      >
         <ProfileFrame />
-      </div>
+      </motion.div>
       <div className="relative -mt-36 w-[94%] sm:-mt-40">
-        <Terminal />
+        <Terminal ready={ready} />
       </div>
     </motion.div>
   )

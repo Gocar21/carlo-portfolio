@@ -1,12 +1,15 @@
+import { motion } from 'framer-motion'
 import { ArrowUp } from 'lucide-react'
 import Container from './ui/Container'
 import SocialIcon from './ui/SocialIcon'
 import HiddenBug from './bughunt/HiddenBug'
 import { navItems } from '../data/navigation'
 import { profile, socials } from '../data/profile'
+import { useClock } from '../hooks/useClock'
 
 export default function Footer() {
   const year = new Date().getFullYear()
+  const time = useClock(profile.timeZone)
 
   return (
     <footer className="border-t border-line">
@@ -69,6 +72,9 @@ export default function Footer() {
           © {year} {profile.name}. All rights reserved.
           <HiddenBug id="footer" />
         </p>
+        <p className="font-mono text-xs text-dim">
+          Local time in Bicol <span className="text-fg tabular-nums">{time}</span>
+        </p>
         <a
           href="#home"
           className="group inline-flex items-center gap-2 font-mono text-xs text-dim transition-colors hover:text-fg"
@@ -77,6 +83,19 @@ export default function Footer() {
           <ArrowUp className="size-3.5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
         </a>
       </Container>
+
+      {/* Signature wordmark */}
+      <div aria-hidden="true" className="relative h-[19vw] overflow-hidden select-none">
+        <motion.p
+          className="absolute inset-x-0 top-0 text-center font-display text-[30vw] leading-[0.8] font-bold tracking-[-0.07em] text-transparent bg-gradient-to-b from-white/[0.14] via-white/[0.05] to-transparent bg-clip-text"
+          initial={{ y: '35%' }}
+          whileInView={{ y: '0%' }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+        >
+          Carlo<span className="text-accent/40">.</span>
+        </motion.p>
+      </div>
     </footer>
   )
 }

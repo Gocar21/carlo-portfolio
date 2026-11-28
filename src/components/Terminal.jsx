@@ -122,7 +122,7 @@ const QUICK = ['help', 'whoami', 'projects', 'play', 'debug', 'hire carlo']
 
 /* ---------- component ---------- */
 
-export default function Terminal() {
+export default function Terminal({ ready = true }) {
   const reduceMotion = useReducedMotion()
   const bugHunt = useBugHunt()
   const [lines, setLines] = useState([])
@@ -155,8 +155,9 @@ export default function Terminal() {
     [push, reduceMotion],
   )
 
-  // Boot sequence
+  // Boot sequence (waits for the intro to finish)
   useEffect(() => {
+    if (!ready) return
     printSequence(
       [
         ...testRun(),
@@ -172,7 +173,7 @@ export default function Terminal() {
       timers.current = []
       setLines([])
     }
-  }, [printSequence])
+  }, [printSequence, ready])
 
   // Keep the newest output in view (scroll the box only, never the page)
   useEffect(() => {
@@ -336,7 +337,7 @@ export default function Terminal() {
 
       {/* Clicking anywhere in the body focuses the input (keyboard users tab to it directly) */}
       <div onClick={focusInput} className="cursor-text px-4 pt-3.5 pb-3 font-mono text-[11.5px] leading-[1.75] sm:text-xs">
-        <div ref={bodyRef} role="log" aria-live="polite" aria-label="Terminal output" className="scrollbar-none h-52 overflow-y-auto sm:h-56">
+        <div ref={bodyRef} data-lenis-prevent role="log" aria-live="polite" aria-label="Terminal output" className="scrollbar-none h-52 overflow-y-auto sm:h-56">
           {lines.map((line) => (
             <div key={line.id} className="break-words whitespace-pre-wrap">
               {line.parts.map(([text, tone], i) => (

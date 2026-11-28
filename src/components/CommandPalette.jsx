@@ -209,7 +209,7 @@ export default function CommandPalette() {
                 <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-dim">esc</kbd>
               </div>
 
-              <ul ref={listRef} id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
+              <ul ref={listRef} data-lenis-prevent id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
                 {filtered.length === 0 && (
                   <li className="px-3 py-8 text-center text-sm text-dim">No results for “{query}”</li>
                 )}

@@ -2,6 +2,8 @@ import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import HiddenBug from './bughunt/HiddenBug'
+import ScrollText from './ui/ScrollText'
+import CountUp from './ui/CountUp'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
 import { technologyCount } from '../data/skills'
@@ -26,6 +28,11 @@ export default function About() {
     <section id="about" aria-labelledby="about-title" className="relative py-24 md:py-32">
       <Container>
         <SectionHeading id="about-title" index="01" label="about" title="A Little About Me" />
+
+        <ScrollText
+          text="I enjoy *building* software, and I'm just as curious about *testing* it: finding what breaks, understanding why, and making it *better.*"
+          className="mb-16 max-w-5xl font-display text-[1.75rem] leading-[1.18] font-medium tracking-[-0.025em] text-fg sm:text-4xl md:mb-24 md:text-5xl lg:text-[3.5rem]"
+        />
 
         <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
           <Reveal className="space-y-5 text-base leading-relaxed text-pretty text-muted sm:text-lg">
@@ -75,7 +82,9 @@ export default function About() {
                   i < 2 ? 'border-b border-line md:border-b-0' : ''
                 } ${i === 1 ? 'md:border-r' : ''}`}
               >
-                <p className="font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{stat.value}</p>
+                <p className="font-display text-4xl font-semibold tracking-tight text-fg tabular-nums sm:text-5xl">
+                  <CountUp value={stat.value} />
+                </p>
                 <p className="mt-2 text-sm leading-snug text-muted">{stat.label}</p>
               </li>
             ))}

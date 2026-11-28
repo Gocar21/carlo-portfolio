@@ -152,7 +152,7 @@ export default function TestingInterest() {
             </p>
             <h2
               id="testing-title"
-              className="font-display text-3xl font-semibold tracking-tight text-balance text-fg sm:text-4xl md:text-[2.75rem] md:leading-[1.1]"
+              className="font-display text-4xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance text-fg sm:text-5xl md:text-6xl"
             >
               Beyond Development: I Love{' '}
               <span className="underline decoration-bug/70 decoration-wavy decoration-[1.5px] underline-offset-[6px]">

@@ -5,6 +5,7 @@ import { EVENTS, emit } from '../lib/events'
 import { isMac } from './CommandPalette'
 import Container from './ui/Container'
 import Button from './ui/Button'
+import Magnetic from './ui/Magnetic'
 import { navItems } from '../data/navigation'
 import { profile } from '../data/profile'
 import { useActiveSection } from '../hooks/useActiveSection'
@@ -15,9 +16,19 @@ export default function Navbar() {
   const active = useActiveSection(sectionIds)
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
 
+  // Solid background once scrolled; tuck the header away while scrolling down, bring it back on scroll up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      const delta = y - lastY
+      setScrolled(y > 12)
+      if (y < 320 || delta < -6) setHidden(false)
+      else if (delta > 6) setHidden(true)
+      lastY = y
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -44,9 +55,10 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
+        onFocusCapture={() => setHidden(false)}
+        className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           solid ? 'border-line bg-ink/75 backdrop-blur-xl' : 'border-transparent bg-transparent'
-        }`}
+        } ${hidden && !open ? '-translate-y-full' : 'translate-y-0'}`}
       >
         <Container className="flex h-16 items-center justify-between gap-6">
           <a
@@ -100,13 +112,15 @@ export default function Navbar() {
               <kbd className="hidden font-mono text-[11px] text-dim lg:inline">{isMac ? '⌘' : 'Ctrl'} K</kbd>
             </button>
             <div className="hidden md:block">
-              <Button href="#contact" size="sm">
-                Let's Talk
-                <ArrowUpRight
-                  className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </Button>
+              <Magnetic>
+                <Button href="#contact" size="sm">
+                  Let's Talk
+                  <ArrowUpRight
+                    className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </Button>
+              </Magnetic>
             </div>
             <button
               type="button"
@@ -126,6 +140,7 @@ export default function Navbar() {
         {open && (
           <motion.div
             id="mobile-menu"
+            data-lenis-prevent
             className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-ink/95 backdrop-blur-xl md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

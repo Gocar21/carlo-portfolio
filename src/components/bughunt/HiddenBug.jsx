@@ -27,6 +27,7 @@ export default function HiddenBug({ id, className = '' }) {
               setJustSquashed(true)
             }}
             aria-label="A bug is hiding here. Squash it!"
+            data-cursor="bug"
             title="Wait… is that a bug?"
             className="bug-idle grid size-6 cursor-crosshair place-items-center rounded-md text-white/25 transition-colors hover:bg-bug/10 hover:text-bug focus-visible:text-bug"
             whileTap={{ scale: 0.7 }}

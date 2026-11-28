@@ -1,3 +1,5 @@
+import { smoothScrollTo } from './smoothScroll'
+
 /**
  * Tiny window-event bus so loosely related components (terminal, command
  * palette, project grid) can talk without prop drilling.
@@ -22,6 +24,8 @@ export function prefersReducedMotion() {
 export function scrollToSection(id) {
   const el = document.getElementById(id)
   if (!el) return false
-  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  if (!smoothScrollTo(el)) {
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  }
   return true
 }

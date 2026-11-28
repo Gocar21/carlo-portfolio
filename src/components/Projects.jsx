@@ -5,6 +5,8 @@ import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import ProjectCard from './projects/ProjectCard'
 import ProjectModal from './projects/ProjectModal'
+import ProjectIndex from './projects/ProjectIndex'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { projects } from '../data/projects'
 import { EVENTS } from '../lib/events'
 import { useWindowEvent } from '../hooks/useWindowEvent'
@@ -18,6 +20,7 @@ const FILTERS = [
 export default function Projects() {
   const [selected, setSelected] = useState(null)
   const [filter, setFilter] = useState('all')
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
   const close = useCallback(() => setSelected(null), [])
 
   // The terminal and command palette can open a project by id
@@ -74,24 +77,30 @@ export default function Projects() {
           </p>
         </Reveal>
 
-        <motion.ul layout className="grid gap-5 md:grid-cols-2">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visible.map((project) => (
-              <motion.li
-                key={project.id}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Reveal className="h-full">
-                  <ProjectCard project={project} index={projects.indexOf(project)} onOpen={setSelected} />
-                </Reveal>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </motion.ul>
+        {isDesktop ? (
+          <Reveal>
+            <ProjectIndex items={visible} onOpen={setSelected} />
+          </Reveal>
+        ) : (
+          <motion.ul layout className="grid gap-5 md:grid-cols-2">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {visible.map((project) => (
+                <motion.li
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Reveal className="h-full">
+                    <ProjectCard project={project} index={projects.indexOf(project)} onOpen={setSelected} />
+                  </Reveal>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </motion.ul>
+        )}
       </Container>
 
       <AnimatePresence>{selected && <ProjectModal key={selected.id} project={selected} onClose={close} />}</AnimatePresence>

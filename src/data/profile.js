@@ -16,6 +16,7 @@ export const profile = {
   degree: 'Bachelor of Science in Information Technology',
   school: 'Bicol University Polangui',
   location: 'Bicol, Philippines',
+  timeZone: 'Asia/Manila', // used for the live local-time clock
   photo: profilePhoto,
 
   // Small status shown in the hero. Change it, or set it to '' to hide it.

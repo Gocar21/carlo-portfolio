@@ -5,6 +5,7 @@ import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import Button from './ui/Button'
+import Magnetic from './ui/Magnetic'
 import SocialIcon, { prettyUrl } from './ui/SocialIcon'
 import { contact, socials } from '../data/profile'
 
@@ -219,19 +220,21 @@ export default function Contact() {
 
               <div className="mt-7 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-dim">All fields are required.</p>
-                <Button type="submit" size="lg" disabled={sending} className="w-full sm:w-auto">
-                  {sending ? (
-                    <>
-                      <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                      Sending…
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <Send className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </>
-                  )}
-                </Button>
+                <Magnetic className="w-full sm:w-auto">
+                  <Button type="submit" size="lg" disabled={sending} className="w-full">
+                    {sending ? (
+                      <>
+                        <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                        Sending…
+                      </>
+                    ) : (
+                      <>
+                        Send Message
+                        <Send className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </>
+                    )}
+                  </Button>
+                </Magnetic>
               </div>
 
               <div aria-live="polite" id="form-status">

@@ -226,6 +226,7 @@ export default function BugSmasher() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="game-title"
+            data-lenis-prevent
             className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-surface shadow-[0_40px_100px_-30px_rgb(0_0_0/0.95)]"
             initial={{ opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

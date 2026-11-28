@@ -56,6 +56,7 @@ export default function ProjectModal({ project, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-lenis-prevent
         className="relative max-h-[92svh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-white/10 bg-surface shadow-2xl sm:rounded-2xl"
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
