@@ -19,7 +19,7 @@ export default function SectionRail() {
     <nav
       aria-label="Sections"
       className={`fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 transition-opacity duration-700 xl:flex ${
-        done ? 'opacity-100' : 'pointer-events-none opacity-0'
+        done && active !== 'home' ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
       <ul className="flex flex-col items-end gap-1.5">
@@ -63,7 +63,7 @@ export default function SectionRail() {
             cy="18"
             r="16"
             fill="none"
-            stroke="#4d8dff"
+            stroke="#2dd4bf"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeDasharray={RING}

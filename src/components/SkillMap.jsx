@@ -108,8 +108,8 @@ export default function SkillMap() {
       <svg viewBox={`0 0 ${W} ${H}`} className="relative block h-auto w-full" role="group" aria-label="Interactive skill map">
         <defs>
           <radialGradient id="center-glow">
-            <stop offset="0%" stopColor="#4d8dff" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#4d8dff" stopOpacity="0" />
+            <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -121,7 +121,7 @@ export default function SkillMap() {
               y1={CY}
               x2={g.x}
               y2={g.y}
-              stroke={activeGroup === g.id ? '#4d8dff' : 'rgb(255 255 255 / 0.14)'}
+              stroke={activeGroup === g.id ? '#2dd4bf' : 'rgb(255 255 255 / 0.14)'}
               strokeWidth={activeGroup === g.id ? 1.5 : 1}
               initial={{ pathLength: 0 }}
               whileInView={{ pathLength: 1 }}
@@ -137,7 +137,7 @@ export default function SkillMap() {
                   y1={g.y}
                   x2={s.x}
                   y2={s.y}
-                  stroke={lit ? '#4d8dff' : 'rgb(255 255 255 / 0.08)'}
+                  stroke={lit ? '#2dd4bf' : 'rgb(255 255 255 / 0.08)'}
                   strokeWidth={lit ? 1.25 : 1}
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
@@ -156,7 +156,7 @@ export default function SkillMap() {
               const dur = `${2.4 + gi * 0.35}s`
               const begin = `${gi * 0.45}s`
               return (
-                <circle key={`packet-${g.id}`} r="2.6" fill="#4d8dff" opacity="0">
+                <circle key={`packet-${g.id}`} r="2.6" fill="#2dd4bf" opacity="0">
                   <animateMotion dur={dur} begin={begin} repeatCount="indefinite" path={`M${CX},${CY} L${g.x},${g.y}`} />
                   <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur={dur} begin={begin} repeatCount="indefinite" />
                 </circle>
@@ -173,7 +173,7 @@ export default function SkillMap() {
 
         {/* Center */}
         <circle cx={CX} cy={CY} r="70" fill="url(#center-glow)" />
-        <circle cx={CX} cy={CY} r="30" fill="#111113" stroke="rgb(77 141 255 / 0.6)" />
+        <circle cx={CX} cy={CY} r="30" fill="#0b1013" stroke="rgb(45 212 191 / 0.6)" />
         <text x={CX} y={CY + 6} textAnchor="middle" className="fill-fg font-display text-[17px] font-bold">
           {profile.initials}
         </text>
@@ -187,7 +187,7 @@ export default function SkillMap() {
                 cy={g.y}
                 r="9"
                 fill={g.highlight ? '#2a1616' : '#16161a'}
-                stroke={activeGroup === g.id ? '#4d8dff' : g.highlight ? 'rgb(248 113 113 / 0.6)' : 'rgb(255 255 255 / 0.3)'}
+                stroke={activeGroup === g.id ? '#2dd4bf' : g.highlight ? 'rgb(248 113 113 / 0.6)' : 'rgb(255 255 255 / 0.3)'}
                 strokeWidth="1.5"
               />
               {/* Category label sits on the inner side so it never collides with its skills */}
@@ -218,7 +218,7 @@ export default function SkillMap() {
                     cx={s.x}
                     cy={s.y}
                     r={on ? 6 : 4}
-                    fill={on ? '#4d8dff' : '#a1a1aa'}
+                    fill={on ? '#2dd4bf' : '#a1a1aa'}
                     style={{ transition: 'r .2s, fill .2s' }}
                   />
                   <text

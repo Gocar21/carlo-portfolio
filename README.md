@@ -2,7 +2,7 @@
 
 ## 🌐 Live site: **[carlo-portfolio-wine.vercel.app](https://carlo-portfolio-wine.vercel.app)**
 
-[![Portfolio preview: click to open the live site](public/og-image.png)](https://carlo-portfolio-wine.vercel.app)
+[![Portfolio preview: click to open the live site](public/og-image.jpg)](https://carlo-portfolio-wine.vercel.app)
 
 Personal portfolio built with **React + Vite + Tailwind CSS v4 + Framer Motion + Lucide icons**, hosted on **Vercel**.
 
@@ -49,15 +49,19 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 
 **Project screenshots:** put an image in `src/assets/`, import it in `data/projects.js`, and set `image: yourImport` on that project. Until then, an illustrated preview is shown.
 
-**Your photo also appears on the hanging ID badge** in the hero, so it's the single biggest upgrade you can make.
+**Your photo is the single biggest upgrade you can make.** It replaces the globe in the hero (inside the glowing rings, color-graded teal/amber automatically) and appears on the hanging ID badge in Contact. A shoulders-up photo on a dark background works best.
 
-**Share preview image:** `public/og-image.png` (1200×630) is what Facebook, Messenger and LinkedIn show when the link is shared. If you change the site's domain, update the URLs in the `og:`/`twitter:` tags and JSON-LD in `index.html`. Facebook caches previews; use the [Sharing Debugger](https://developers.facebook.com/tools/debug/) to refresh it.
+**Location on the hero globe:** `coordinates` in `data/profile.js` (kept rounded on purpose).
+
+**Share preview image:** `public/og-image.jpg` (1200×630) is what Facebook, Messenger and LinkedIn show when the link is shared. If you change the site's domain, update the URLs in the `og:`/`twitter:` tags and JSON-LD in `index.html`. Facebook caches previews; use the [Sharing Debugger](https://developers.facebook.com/tools/debug/) to refresh it.
 
 ## Interactive features
 
 | Feature | Where | How to customize |
 | --- | --- | --- |
-| **Hanging ID badge** | Hero | `components/IdBadge.jsx`. Drag & throw (mouse), click/tap to flip; holographic sheen follows the pointer. Text comes from `data/profile.js`. |
+| **Orbit hero** | Hero | `components/HeroOrbit.jsx`: a dotted globe pinned on your area (drag to spin; it drifts back home), glowing teal → amber rings with traveling lights, drifting specks and a coordinates callout that follows the pin. Layers shift with the cursor for depth. With a profile photo, your portrait takes the globe's place. |
+| **Featured work showcase** | Projects (desktop) | `components/projects/FeaturedWork.jsx`. The section pins while you scroll and each project takes the stage in turn (`01 / 04` counter, wipe transitions, progress buttons to jump). Phones get a stacking card deck, tablets and reduced motion a grid. |
+| **Hanging ID badge** | Contact | `components/IdBadge.jsx`. Drops in when scrolled to; drag & throw (mouse), click/tap to flip; "Say hi" on the back jumps to the form. Text comes from `data/profile.js`. |
 | **Build / Break lens** | Between Projects and QA | `components/BuildBreak.jsx`. The cursor reveals the hidden "I BREAK SOFTWARE." layer; on touch it drifts and a tap reveals it. |
 | **Achievements** | Toasts + trophy case (Playground, footer, palette, terminal `achievements`) | List in `data/achievements.js`; unlock anywhere with `useAchievements().unlock('id')`. Saved in the visitor's browser. |
 | **Playground** | Bento grid section | `components/Playground.jsx`: terminal, Bug Smasher, Bug Hunt, Debug Mode, achievements, palette. |
@@ -66,30 +70,28 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | Decoding labels, scroll-speed marquee, interactive footer letters | Headings, nav hover, below hero, footer | `hooks/useScramble.js`, `ui/ScrambleText.jsx`, `Marquee.jsx`, `Footer.jsx`. |
 | **Ambient section colors + cursor light** | Whole page | `components/AmbientBackground.jsx` (`SECTION_COLORS`). |
 | **Sound effects** (opt-in) | Speaker button in the header | `lib/sound.js` (synthesized, no audio files), `components/SoundEffects.jsx`. Off by default; the choice is remembered. |
-| **Section rail + back-to-top progress ring** | Right edge on wide screens | `components/SectionRail.jsx`. |
+| **Section rail + back-to-top progress ring** | Right edge on wide screens (hidden on the hero) | `components/SectionRail.jsx`. |
 | **Button fill + rolling label, floating glass header, flipping logo** | Buttons, header | `ui/Button.jsx`, `Navbar.jsx`, styles in `index.css`. |
 | **Intro boot log + curtain panels** | Intro | `components/Preloader.jsx` (`BOOT_LOG`, `PANELS`). |
-| **Cursor-proximity letters + hero parallax** | Hero heading | `hooks/useProximityWeight.js` (uses the variable Space Grotesk font). |
+| **Cursor-proximity letters** | Footer wordmark | `hooks/useProximityWeight.js` (uses the variable Plus Jakarta Sans font). |
+| **Gradient headlines + sheen** | Hero, section titles | Wrap words in `*asterisks*` in a section title to give them the teal → amber gradient (`ui/SplitText.jsx`); `.text-gradient` / `.text-sheen` in `index.css`. |
 | **Self-typing code card** | About | `components/CodeCard.jsx`. |
 | **Data packets on the skill map** | Skills | `components/SkillMap.jsx`. |
-| **Project color glow + phone card deck** | Projects | `accent` per project in `data/projects.js`; stacking in `components/Projects.jsx`. |
+| **Project colors** | Projects | `accent` per project in `data/projects.js` colors its illustration, card glow and the section tint while it's on stage. |
 | **Glitching "I BUILD", flaky-test story, drawn underline** | Build/Break, QA | `index.css` (`.glitch`), `components/TestRunner.jsx`. |
 | **Border beams** | Playground tiles, contact form | Add the `border-beam` class (plus a rounded corner class) to any element. |
-| **Dotted globe, floating labels, paper plane** | Contact | `components/ContactGlobe.jsx`, `Contact.jsx`. |
+| **Floating labels, paper plane** | Contact | `Contact.jsx`. |
 | Small easter eggs | Browser tab & DevTools console | "Come back!" tab title when you switch tabs; a hello for developers in the console (`achievements/AchievementWatchers.jsx`). |
 | **Bug Hunt game** | 6 hidden bugs + tracker (bottom-right) | Bug list in `context/BugHuntContext.jsx` (`BUGS`). Place one with `<HiddenBug id="..." />`. Progress is saved in the visitor's browser. |
 | **Command palette** | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> or the search button | Items in `components/CommandPalette.jsx`. |
-| **Project filter** | Projects | `FILTERS` in `components/Projects.jsx`. |
 | **Bug Smasher mini-game** | Playground, terminal `play`, palette | `components/game/BugSmasher.jsx` (round length, points, ranks at the top). Best score is saved in the visitor's browser. |
 | **Debug Mode easter egg** | Konami code ↑↑↓↓←→←→BA, terminal `debug`, palette | `components/DebugMode.jsx`. |
 | **Skill map** | Skills section (tablet & desktop) | Built automatically from `data/skills.js`; "used in" comes from project `tech` and journey `tags`. |
-| Cursor grid glow, 3D card tilt, scroll progress bar | Hero, project cards, top of page | Disabled automatically for "reduce motion" users. |
+| 3D card tilt, scroll progress bar | Project cards, top of page | Disabled automatically for "reduce motion" users. |
 | **Intro preloader** | First visit per browser session | `components/Preloader.jsx` (`DURATION`). |
 | **Smooth scrolling** (Lenis) | Desktop mouse/trackpad | `lib/smoothScroll.js`. Off on touch devices and for reduced motion. Add `data-lenis-prevent` to any element that needs its own inner scrolling. |
 | **Custom cursor** | Desktop | `components/Cursor.jsx`. Opt elements in with `data-cursor="view"` + `data-cursor-label="Open"`. |
-| **Interactive dot field** | Hero background | `components/HeroField.jsx` (`GAP`, `RADIUS`). |
 | **Marquee, scroll-lit statement, word reveals, count-up stats** | Below hero, About, all headings | `Marquee.jsx`, `ui/ScrollText.jsx`, `ui/SplitText.jsx`, `ui/CountUp.jsx`. |
-| **Project index with floating preview** | Projects on desktop (cards on phone/tablet) | `components/projects/ProjectIndex.jsx`. |
 
 ## Connecting the contact form
 
@@ -113,23 +115,24 @@ Any static host works. **Vercel** or **Netlify**: import the repo; build command
 ```
 src/
   components/
-    Navbar  Hero  IdBadge  HeroField  Marquee  About  Skills  SkillMap  Projects
-    BuildBreak  TestingInterest  Playground  Terminal  Journey  Contact  Footer
-    Preloader  Cursor  CommandPalette  DebugMode  ScrollProgress
+    Navbar  Hero  HeroOrbit  Marquee  About  CodeCard  Skills  SkillMap  Projects
+    BuildBreak  TestingInterest  TestRunner  Playground  Terminal  Journey  Contact
+    IdBadge  Footer  Preloader  Cursor  CommandPalette  DebugMode  ScrollProgress
+    AmbientBackground  SectionRail  SoundEffects
     achievements/  AchievementToast, TrophyCase, AchievementWatchers
     bughunt/       HiddenBug, BugHuntHud
     game/          BugSmasher
-    projects/      ProjectCard, ProjectCover, ProjectIndex, ProjectModal
+    projects/      FeaturedWork, ProjectCard, ProjectCover, ProjectModal
     ui/            Button, Container, Reveal, SectionHeading, SplitText, ScrambleText,
                    ScrollText, CountUp, Magnetic, Spotlight, SocialIcon
   context/      IntroContext, AchievementsContext, BugHuntContext
   data/         profile, skills, projects, journey, navigation, achievements
-  hooks/        useActiveSection, useTypewriter, useScramble, useClock, useMediaQuery, useWindowEvent
-  lib/          events (cross-component events), smoothScroll (Lenis)
+  hooks/        useActiveSection, useScramble, useClock, useMediaQuery, useWindowEvent, useSound, useProximityWeight
+  lib/          events (cross-component events), smoothScroll (Lenis), sound (sound effects)
   assets/       your photo and screenshots
   App.jsx  main.jsx  index.css (theme colors + fonts in @theme)
 ```
 
-**Theme:** colors and fonts are defined once in `src/index.css` under `@theme`. Change `--color-accent` to restyle the whole site (e.g. a red such as `#ff4d5e`).
+**Theme:** colors and fonts are defined once in `src/index.css` under `@theme`: a deep blue-black background, teal `--color-accent` and warm amber `--color-warm`, with Plus Jakarta Sans for headings. Change `--color-accent` to restyle the whole site.
 
 **Accessibility:** semantic landmarks, skip link, keyboard-friendly menu and dialog (Esc closes, focus is trapped and restored), labelled form fields with inline errors, and all motion respects the OS "reduce motion" setting.

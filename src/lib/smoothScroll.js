@@ -56,3 +56,13 @@ export function smoothScrollTo(el) {
   lenis.scrollTo(el, { offset: HEADER_OFFSET, force: true })
   return true
 }
+
+/** Scrolls to an absolute page position, smoothly where possible. */
+export function smoothScrollToY(y) {
+  if (lenis) {
+    lenis.scrollTo(y, { force: true })
+    return
+  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' })
+}

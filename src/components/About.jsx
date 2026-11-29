@@ -20,7 +20,7 @@ export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="relative py-24 md:py-32">
       <Container>
-        <SectionHeading id="about-title" index="01" label="about" title="A Little About Me" />
+        <SectionHeading id="about-title" index="01" label="About me" title="A Little *About Me*" />
 
         <ScrollText
           text="I enjoy *building* software, and I'm just as curious about *testing* it: finding what breaks, understanding why, and making it *better.*"

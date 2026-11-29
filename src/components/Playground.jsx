@@ -147,8 +147,8 @@ function AchievementsTile() {
         <svg viewBox="0 0 64 64" className="size-16 -rotate-90" aria-hidden="true">
           <defs>
             <linearGradient id="achievement-ring" x1="0" x2="1">
-              <stop offset="0" stopColor="#fcd34d" />
-              <stop offset="1" stopColor="#4d8dff" />
+              <stop offset="0" stopColor="#f5a33b" />
+              <stop offset="1" stopColor="#2dd4bf" />
             </linearGradient>
           </defs>
           <circle cx="32" cy="32" r={R} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="6" />
@@ -213,8 +213,8 @@ export default function Playground() {
         <SectionHeading
           id="playground-title"
           index="05"
-          label="playground"
-          title="Don't just read about it. Try it."
+          label="Playground"
+          title="Don't just read about it. *Try it.*"
           description="A few experiments I built into this site. Everything here is interactive, so go ahead and poke around."
         />
 

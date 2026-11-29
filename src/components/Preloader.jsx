@@ -163,11 +163,11 @@ export default function Preloader() {
             <span className="font-mono text-xs text-dim">loading experience</span>
             <span className="font-display text-7xl leading-none font-semibold tracking-tight text-fg tabular-nums sm:text-9xl">
               {count}
-              <span className="text-accent">%</span>
+              <span className="text-gradient">%</span>
             </span>
           </div>
           <div className="mt-5 h-px w-full bg-line">
-            <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${count / 100})` }} />
+            <div className="h-full origin-left bg-gradient-to-r from-accent to-warm" style={{ transform: `scaleX(${count / 100})` }} />
           </div>
         </div>
       </motion.div>

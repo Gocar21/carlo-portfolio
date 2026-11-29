@@ -78,8 +78,8 @@ export default function Skills() {
           <SectionHeading
             id="skills-title"
             index="02"
-            label="skills"
-            title="Technologies I Work With"
+            label="Toolkit"
+            title="Technologies I *Work With*"
             description={
               <>
                 The languages, tools, and areas I've been learning and using in my academic and personal projects.

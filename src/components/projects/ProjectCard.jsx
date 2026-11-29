@@ -60,7 +60,7 @@ export function CodeButton({ project, size = 'sm' }) {
 
 const TILT = 5 // max degrees
 
-export default function ProjectCard({ project, index, onOpen }) {
+export default function ProjectCard({ project, index, total, onOpen }) {
   const reduceMotion = useReducedMotion()
   const spring = { stiffness: 220, damping: 22 }
   const rotateX = useSpring(0, spring)
@@ -85,14 +85,23 @@ export default function ProjectCard({ project, index, onOpen }) {
     <motion.article
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
+      className="spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/70 transition-colors duration-300 hover:border-white/15"
       style={{ rotateX, rotateY, transformPerspective: 1100 }}
-      className="spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/50 transition-colors duration-300 hover:border-white/15"
     >
+      {/* Browser-style top bar with the project counter */}
+      <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3">
+        <span className="font-mono text-[10px] tracking-[0.2em] text-dim uppercase">
+          <span className="text-accent">{String(index + 1).padStart(2, '0')}</span>
+          {total ? ` / ${String(total).padStart(2, '0')}` : ''}
+        </span>
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full"
+          style={{ background: project.accent, boxShadow: `0 0 10px ${project.accent}` }}
+        />
+      </div>
       <div className="relative border-b border-line">
         <ProjectCover project={project} />
-        <span className="absolute top-4 left-4 font-mono text-[11px] text-dim">
-          {String(index + 1).padStart(2, '0')}
-        </span>
         {project.bug && (
           <span className="absolute right-3 bottom-3">
             <HiddenBug id={project.bug} />

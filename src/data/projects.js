@@ -5,7 +5,7 @@
  * - `isProposal`: true marks it clearly as a proposal/concept, not a finished app
  * - `links.live` / `links.code`: leave '' until you have real URLs
  * - `hasCode`: false hides the "View Code" button entirely
- * - `accent`: the color the section glows with when this project is hovered
+ * - `accent`: the project's color (its illustration, card glow and the section tint while it's on stage)
  * - `image`: import a screenshot from src/assets and assign it here, e.g.
  *     import cafeShot from '../assets/carlo-cafe.png'   ->   image: cafeShot
  *   While empty, an illustrated preview (`cover`) is shown instead.
@@ -32,7 +32,7 @@ export const projects = [
     hasCode: true,
     image: null,
     cover: 'pos',
-    accent: '#f59e0b', // hover tint color
+    accent: '#f5a33b',
   },
   {
     id: 'ar-library',

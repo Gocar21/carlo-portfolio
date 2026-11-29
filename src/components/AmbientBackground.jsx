@@ -4,15 +4,15 @@ import { useFancyPointer } from '../hooks/useMediaQuery'
 
 // Each section gets its own pair of ambient light colors; they cross-fade as you scroll.
 const SECTION_COLORS = {
-  home: ['#4d8dff', '#7c5cff'],
-  about: ['#4d8dff', '#22d3ee'],
-  skills: ['#22d3ee', '#4d8dff'],
-  projects: ['#f59e0b', '#4d8dff'],
-  'two-sides': ['#f87171', '#fb7185'],
-  testing: ['#f87171', '#4d8dff'],
-  playground: ['#fcd34d', '#7c5cff'],
-  journey: ['#4d8dff', '#7c5cff'],
-  contact: ['#4d8dff', '#22d3ee'],
+  home: ['#2dd4bf', '#f5a33b'],
+  about: ['#2dd4bf', '#22d3ee'],
+  skills: ['#22d3ee', '#2dd4bf'],
+  projects: ['#f5a33b', '#2dd4bf'],
+  'two-sides': ['#f87171', '#f5a33b'],
+  testing: ['#f87171', '#2dd4bf'],
+  playground: ['#f5a33b', '#2dd4bf'],
+  journey: ['#2dd4bf', '#f5a33b'],
+  contact: ['#2dd4bf', '#f5a33b'],
 }
 const IDS = Object.keys(SECTION_COLORS)
 
@@ -55,7 +55,7 @@ export default function AmbientBackground() {
       {fancy && (
         <div
           ref={glowRef}
-          className="absolute top-0 left-0 size-[700px] rounded-full bg-[radial-gradient(circle,rgb(77_141_255/0.075),transparent_60%)]"
+          className="absolute top-0 left-0 size-[700px] rounded-full bg-[radial-gradient(circle,rgb(45_212_191/0.06),transparent_60%)]"
           style={{ transform: 'translate3d(-2000px, -2000px, 0)' }}
         />
       )}

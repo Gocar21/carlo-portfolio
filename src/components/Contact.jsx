@@ -9,7 +9,7 @@ import Magnetic from './ui/Magnetic'
 import SocialIcon, { prettyUrl } from './ui/SocialIcon'
 import { contact, profile, socials } from '../data/profile'
 import { useClock } from '../hooks/useClock'
-import ContactGlobe from './ContactGlobe'
+import IdBadge from './IdBadge'
 
 /**
  * Form delivery:
@@ -194,40 +194,38 @@ export default function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden py-24 md:py-32">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-[420px] w-[900px] max-w-[160vw] -translate-x-1/2 translate-y-1/2 rounded-full bg-accent/[0.1] blur-[130px]"
+        className="pointer-events-none absolute bottom-0 left-1/2 h-[420px] w-[900px] max-w-[160vw] -translate-x-1/2 translate-y-1/2 rounded-full bg-accent/[0.08] blur-[130px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 -left-40 size-[420px] rounded-full bg-warm/[0.05] blur-[130px]"
       />
       <Container className="relative">
         <SectionHeading
           id="contact-title"
           index="07"
-          label="contact"
-          title="Let's Build Something Together."
+          label="Contact"
+          title="Let's Build Something *Together.*"
           description="Have a project idea, collaboration opportunity, or just want to talk about technology? Feel free to reach out."
         />
 
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <Reveal className="min-w-0">
-            <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-surface/40">
-              <div className="relative aspect-square max-h-[21rem] w-full">
-                <ContactGlobe />
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3.5 font-mono text-[11px]">
-                <span className="text-muted">Based in {profile.location}</span>
-                <span className="text-dim tabular-nums">{time} · GMT+8</span>
-              </div>
-            </div>
-            <h3 className="mb-4 font-mono text-xs tracking-wide text-dim uppercase">Find me online</h3>
-            <ul className="space-y-3">
-              {channels.map((channel) => (
-                <li key={channel.id}>
-                  <ChannelLink channel={channel} />
-                </li>
-              ))}
-            </ul>
+        <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          {/* The ID badge hangs here: drag it, flip it, or use "Say hi" on the back */}
+          <Reveal className="order-2 min-w-0 lg:order-1">
+            <IdBadge />
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 font-mono text-[11px] text-dim">
+              <span>Based in {profile.location}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                local time <span className="text-fg/80 tabular-nums">{time}</span> GMT+8
+              </span>
+            </p>
           </Reveal>
 
+          <div className="order-1 min-w-0 lg:order-2">
           <Reveal delay={0.08}>
             <form
+              id="contact-form"
               onSubmit={handleSubmit}
               noValidate
               className="border-beam relative rounded-2xl border border-line bg-surface/60 p-6 backdrop-blur-sm sm:p-8"
@@ -296,6 +294,21 @@ export default function Contact() {
               </div>
             </form>
           </Reveal>
+
+          <Reveal delay={0.12} className="mt-10">
+            <h3 className="label-caps mb-5 flex items-center gap-4 text-dim">
+              Find me online
+              <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+            </h3>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {channels.map((channel) => (
+                <li key={channel.id}>
+                  <ChannelLink channel={channel} />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          </div>
         </div>
       </Container>
     </section>

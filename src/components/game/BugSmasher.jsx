@@ -373,7 +373,7 @@ export default function BugSmasher() {
                         <button
                           type="button"
                           onClick={start}
-                          className="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+                          className="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-medium text-ink transition-colors hover:bg-accent-hover"
                         >
                           <Play className="size-4" aria-hidden="true" /> Start testing
                         </button>
@@ -408,7 +408,7 @@ export default function BugSmasher() {
                             <button
                               type="button"
                               onClick={start}
-                              className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+                              className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-ink transition-colors hover:bg-accent-hover"
                             >
                               <RotateCcw className="size-4" aria-hidden="true" /> Play again
                             </button>

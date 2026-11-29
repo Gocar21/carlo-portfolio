@@ -73,7 +73,7 @@ export default function Marquee() {
               >
                 {item}
               </span>
-              <Asterisk className="size-7 shrink-0 text-accent md:size-10" strokeWidth={2.5} />
+              <Asterisk className={`size-7 shrink-0 md:size-10 ${i % 2 ? 'text-warm' : 'text-accent'}`} strokeWidth={2.5} />
             </span>
           ))}
         </div>

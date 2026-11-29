@@ -5,7 +5,7 @@ import { useBugHunt } from '../../context/BugHuntContext'
 
 const PARTICLES = Array.from({ length: 14 }, (_, i) => {
   const angle = (i / 14) * Math.PI * 2
-  return { x: Math.cos(angle) * 90, y: Math.sin(angle) * 60 - 20, color: i % 3 === 0 ? '#4ade80' : i % 3 === 1 ? '#4d8dff' : '#ededed' }
+  return { x: Math.cos(angle) * 90, y: Math.sin(angle) * 60 - 20, color: i % 3 === 0 ? '#4ade80' : i % 3 === 1 ? '#2dd4bf' : '#ededed' }
 })
 
 function Burst() {

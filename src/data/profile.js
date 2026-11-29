@@ -17,6 +17,10 @@ export const profile = {
   school: 'Bicol University Polangui',
   location: 'Bicol, Philippines',
   timeZone: 'Asia/Manila', // used for the live local-time clock
+  // Approximate coordinates of your area, shown on the hero globe (kept rounded on purpose)
+  coordinates: { lat: 13.3, lon: 123.5, label: 'Bicol, PH' },
+  // With a photo, the hero shows your portrait inside the orbit (a dark background works best);
+  // without one, it shows a globe pinned on your area.
   photo: profilePhoto,
 
   // Small status shown in the hero. Change it, or set it to '' to hide it.

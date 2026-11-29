@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, Check, RotateCw } from 'lucide-react'
 import { profile } from '../data/profile'
-import { useFancyPointer, useMediaQuery } from '../hooks/useMediaQuery'
+import { useFancyPointer } from '../hooks/useMediaQuery'
 import { useAchievements } from '../context/AchievementsContext'
-import { scrollToSection } from '../lib/events'
+import { smoothScrollTo } from '../lib/smoothScroll'
 import { sfx } from '../lib/sound'
 
 /*
@@ -63,7 +63,7 @@ function Front({ hidden }) {
   return (
     <div
       aria-hidden={hidden}
-      className="badge-face absolute inset-0 flex flex-col overflow-hidden rounded-[1.4rem] border border-white/12 bg-[#101014] p-4 sm:p-5"
+      className="badge-face absolute inset-0 flex flex-col overflow-hidden rounded-[1.4rem] border border-white/12 bg-[#0b1114] p-4 sm:p-5"
     >
       <div className="badge-guilloche absolute inset-0" />
       <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-accent/25 to-transparent" />
@@ -89,7 +89,7 @@ function Front({ hidden }) {
             draggable="false"
           />
         ) : (
-          <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_40%,rgb(77_141_255/0.22),transparent_65%)]">
+          <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_40%,rgb(45_212_191/0.2),transparent_65%)]">
             <span
               className="font-display text-6xl leading-none font-bold tracking-tighter text-transparent select-none"
               style={{ WebkitTextStroke: '1.2px rgb(255 255 255 / 0.3)' }}
@@ -135,7 +135,7 @@ function Back({ hidden }) {
   return (
     <div
       aria-hidden={hidden}
-      className="badge-face absolute inset-0 flex flex-col overflow-hidden rounded-[1.4rem] border border-white/12 bg-[#101014] p-4 sm:p-5"
+      className="badge-face absolute inset-0 flex flex-col overflow-hidden rounded-[1.4rem] border border-white/12 bg-[#0b1114] p-4 sm:p-5"
       style={{ transform: 'rotateY(180deg)' }}
     >
       <div className="badge-guilloche absolute inset-0" />
@@ -163,9 +163,13 @@ function Back({ hidden }) {
         tabIndex={hidden ? -1 : 0}
         onClick={(e) => {
           e.stopPropagation()
-          scrollToSection('contact')
+          // Bring the contact form into view and put the cursor in the first field
+          const form = document.getElementById('contact-form')
+          if (!form) return
+          if (!smoothScrollTo(form)) form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), 750)
         }}
-        className="relative mt-auto inline-flex items-center justify-between rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+        className="relative mt-auto inline-flex items-center justify-between rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-accent-hover"
       >
         Say hi
         <ArrowRight className="size-4" aria-hidden="true" />
@@ -179,15 +183,17 @@ function Back({ hidden }) {
   )
 }
 
-export default function IdBadge({ ready = true }) {
-  const isDesktop = useMediaQuery('(min-width: 1024px)')
+export default function IdBadge({ ready: readyProp, className = 'h-[34rem] sm:h-[37rem]' }) {
+  const boxRef = useRef(null)
+  const inView = useInView(boxRef, { once: true, amount: 0.35 })
+  const ready = readyProp ?? inView // drops in when scrolled into view, unless told otherwise
   const canDrag = useFancyPointer() // mouse/trackpad users without reduced motion
   const reduce = useReducedMotion()
   const { unlock } = useAchievements()
 
-  // On desktop the lanyard hangs from the hero's top rule (64px above this box)
-  const pivotY = isDesktop ? -64 : 0
-  const clipY = isDesktop ? 70 : 84
+  // The lanyard hangs from a hook at the top of the box
+  const pivotY = 0
+  const clipY = 84
   const strapRest = clipY - pivotY
 
   const restLength = useMotionValue(strapRest)
@@ -252,8 +258,12 @@ export default function IdBadge({ ready = true }) {
   }
 
   return (
-    <div className="relative mx-auto h-[34rem] w-full max-w-md sm:h-[37rem] lg:h-full lg:min-h-[36rem] lg:max-w-none">
-      {/* Hook the lanyard hangs from */}
+    <div ref={boxRef} className={`relative mx-auto w-full max-w-md ${className}`}>
+      {/* Rail + hook the lanyard hangs from */}
+      <span
+        aria-hidden="true"
+        className="absolute top-0 left-1/2 h-px w-56 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+      />
       <span
         aria-hidden="true"
         className={`absolute left-1/2 z-20 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/40 bg-ink transition-opacity duration-500 ${

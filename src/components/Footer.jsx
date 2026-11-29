@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUp, Trophy } from 'lucide-react'
 import Container from './ui/Container'
@@ -7,6 +8,7 @@ import { navItems } from '../data/navigation'
 import { profile, socials } from '../data/profile'
 import { useClock } from '../hooks/useClock'
 import { useAchievements } from '../context/AchievementsContext'
+import { useProximityWeight } from '../hooks/useProximityWeight'
 
 const WORDMARK = 'Carlo.'
 const underline =
@@ -16,6 +18,9 @@ export default function Footer() {
   const year = new Date().getFullYear()
   const time = useClock(profile.timeZone)
   const { count, total, setCaseOpen } = useAchievements()
+  const markRef = useRef(null)
+  // The giant letters get thinner as the cursor comes near (variable font weight)
+  useProximityWeight(markRef, { base: 700, near: 220, radius: 340 })
 
   return (
     <footer className="border-t border-line">
@@ -98,9 +103,10 @@ export default function Footer() {
         </a>
       </Container>
 
-      {/* Signature wordmark: each letter lifts and lights up on hover */}
+      {/* Signature wordmark: letters thin out near the cursor, lift and light up on hover */}
       <div aria-hidden="true" className="relative h-[19vw] overflow-hidden select-none">
         <motion.p
+          ref={markRef}
           className="absolute inset-x-0 top-0 flex justify-center font-display text-[30vw] leading-[0.8] font-bold tracking-[-0.07em]"
           initial={{ y: '35%' }}
           whileInView={{ y: '0%' }}
@@ -110,9 +116,10 @@ export default function Footer() {
           {WORDMARK.split('').map((ch, i) => (
             <span
               key={i}
+              data-prox=""
               className={`inline-block bg-gradient-to-b bg-clip-text text-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[7%] ${
                 ch === '.'
-                  ? 'from-accent/70 via-accent/25 to-transparent'
+                  ? 'from-warm/80 via-warm/25 to-transparent'
                   : 'from-white/[0.16] via-white/[0.05] to-transparent hover:from-white/45 hover:via-accent/25'
               }`}
             >

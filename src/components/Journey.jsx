@@ -11,8 +11,8 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 const HEADING = {
   id: 'journey-title',
   index: '06',
-  label: 'experience',
-  title: 'My Learning Journey',
+  label: 'Experience',
+  title: 'My Learning *Journey*',
   description: "No job titles here yet. Just the path I've taken as an IT student, one technology and one project at a time.",
 }
 

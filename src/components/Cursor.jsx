@@ -82,7 +82,7 @@ export default function Cursor() {
   const bubble = BUBBLES.has(variant)
   const ringStyle =
     bubble
-      ? 'bg-accent text-white'
+      ? 'bg-accent text-ink'
       : variant === 'bug'
         ? 'border-2 border-bug bg-bug/10'
         : 'border border-white/70 mix-blend-difference'

@@ -1,6 +1,7 @@
 /**
  * Illustrated previews shown until real screenshots are added
- * (set `image` on a project in src/data/projects.js).
+ * (set `image` on a project in src/data/projects.js). They are drawn in
+ * each project's `accent` color.
  */
 
 const bar = 'rounded-full bg-white/10'
@@ -65,7 +66,7 @@ function LibraryCover() {
           ))}
         </div>
         {/* AR reticle */}
-        <div className="absolute top-[54%] left-[34%] size-9 rounded-md border-2 border-accent/80 shadow-[0_0_20px_rgb(77_141_255/0.5)]" />
+        <div className="absolute top-[54%] left-[34%] size-9 rounded-md border-2 border-accent/80 shadow-[0_0_20px_color-mix(in_srgb,var(--color-accent)_50%,transparent)]" />
       </div>
       <div className="absolute right-[8%] bottom-[18%] hidden rounded-md border border-line bg-ink/80 px-2.5 py-1.5 font-mono text-[10px] text-muted sm:block">
         <span className="text-accent">●</span> available · shelf B2
@@ -126,7 +127,10 @@ const covers = { pos: PosCover, library: LibraryCover, bac: BacCover, marin: Mar
 export default function ProjectCover({ project, className = '' }) {
   const Cover = covers[project.cover] ?? MarinCover
   return (
-    <div className={`relative aspect-[16/10] overflow-hidden bg-surface-2 ${className}`}>
+    <div
+      className={`relative aspect-[16/10] overflow-hidden bg-surface-2 ${className}`}
+      style={{ '--color-accent': project.accent }}
+    >
       {project.image ? (
         <img
           src={project.image}
@@ -140,7 +144,7 @@ export default function ProjectCover({ project, className = '' }) {
           <div aria-hidden="true" className="bg-dots absolute inset-0 opacity-50" />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgb(77_141_255/0.12),transparent_65%)]"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-accent)_14%,transparent),transparent_65%)]"
           />
           <div
             aria-hidden="true"

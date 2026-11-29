@@ -2,7 +2,8 @@ import { motion } from 'framer-motion'
 import { ArrowDown, Bug } from 'lucide-react'
 import Container from './ui/Container'
 import Reveal from './ui/Reveal'
-import ScrambleText from './ui/ScrambleText'
+import SplitText from './ui/SplitText'
+import { Eyebrow } from './ui/SectionHeading'
 import TestRunner from './TestRunner'
 
 /** Points testers-at-heart to the Playground section. */
@@ -40,22 +41,26 @@ export default function TestingInterest() {
 
       <Container className="relative grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
         <div>
-          <Reveal>
-            <p className="mb-5 flex items-center gap-3 font-mono text-xs tracking-wide text-bug/90">
-              <span className="text-dim">{'// 04'}</span>
-              <span aria-hidden="true" className="h-px w-8 bg-bug/50" />
-              <ScrambleText text="quality assurance" duration={800} />
-            </p>
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+          >
+            <Eyebrow label="Quality assurance" index="04" tone="text-bug" className="mb-6" />
             <h2
               id="testing-title"
-              className="font-display text-4xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance text-fg sm:text-5xl md:text-6xl"
+              className="font-display text-[2.4rem] leading-[1.05] font-bold tracking-[-0.035em] text-balance text-fg sm:text-5xl md:text-[3.5rem]"
             >
-              Beyond Development: I Love{' '}
-              <span className="underline decoration-bug/70 decoration-wavy decoration-[1.5px] underline-offset-[6px]">
+              <SplitText text="Beyond Development: I Love" />{' '}
+              <motion.span
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.9, delay: 0.35 } } }}
+                className="text-gradient-bug underline decoration-bug/70 decoration-wavy decoration-[1.5px] underline-offset-[8px]"
+              >
                 Finding Bugs.
-              </span>
+              </motion.span>
             </h2>
-          </Reveal>
+          </motion.div>
 
           <Reveal delay={0.08} className="mt-6 space-y-4 text-base leading-relaxed text-pretty text-muted sm:text-lg">
             <p>

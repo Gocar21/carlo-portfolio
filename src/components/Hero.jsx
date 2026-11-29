@@ -1,172 +1,207 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowDown, ArrowRight, MapPin } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import Container from './ui/Container'
-import Button from './ui/Button'
 import Magnetic from './ui/Magnetic'
-import SplitText from './ui/SplitText'
-import IdBadge from './IdBadge'
-import HeroField from './HeroField'
+import ScrambleText from './ui/ScrambleText'
+import HeroOrbit from './HeroOrbit'
 import HiddenBug from './bughunt/HiddenBug'
 import { profile } from '../data/profile'
-import { useTypewriter } from '../hooks/useTypewriter'
-import { useClock } from '../hooks/useClock'
 import { useIntro } from '../context/IntroContext'
-import { useProximityWeight } from '../hooks/useProximityWeight'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
-const SUBTITLE = 'Building, Testing, and Exploring Digital Experiences.'
 const EASE = [0.22, 1, 0.36, 1]
+const TAGS = ['Code', 'Test', 'Debug']
 
-const item = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+const fade = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+}
+// Headline lines slide up out of a mask
+const rise = {
+  hidden: { y: '108%' },
+  show: { y: '0%', transition: { duration: 1.1, ease: EASE } },
 }
 
-const FOCUS = ['Development', 'Quality Assurance', 'Game Testing']
+/** "——— CODE / TEST / DEBUG" (each word decodes on hover), with a bug hiding after "Debug". */
+function Tagline({ ready }) {
+  return (
+    <motion.p
+      initial={{ opacity: 0 }}
+      animate={{ opacity: ready ? 1 : 0 }}
+      transition={{ duration: 1, delay: 1 }}
+      className="flex items-center gap-3.5 font-mono text-[10px] tracking-[0.28em] text-fg/70 uppercase sm:text-[11px]"
+    >
+      <span aria-hidden="true" className="h-px w-10 bg-white/25 sm:w-20" />
+      {TAGS.map((tag, i) => (
+        <span key={tag} className="flex items-center gap-3.5">
+          {i > 0 && (
+            <span aria-hidden="true" className="text-dim">
+              /
+            </span>
+          )}
+          <ScrambleText text={tag} trigger="hover" />
+        </span>
+      ))}
+      <HiddenBug id="hero" className="-my-1 -ml-1.5" />
+    </motion.p>
+  )
+}
+
+/** Long thin arrow used next to the main call to action. */
+function LongArrow({ className = '' }) {
+  return (
+    <svg viewBox="0 0 48 12" fill="none" className={`h-3 w-12 ${className}`} aria-hidden="true">
+      <path d="M0 6h46M41 1l5 5-5 5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 export default function Hero() {
-  const { done: introDone } = useIntro()
-  const time = useClock(profile.timeZone)
-  const { output, done } = useTypewriter(SUBTITLE, { delay: 1100, enabled: introDone })
-  const state = introDone ? 'show' : 'hidden'
+  const { done: ready } = useIntro()
+  const state = ready ? 'show' : 'hidden'
   const sectionRef = useRef(null)
-  const titleRef = useRef(null)
   const reduce = useReducedMotion()
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
 
-  // Letters thin out as the cursor gets close (variable font weight)
-  useProximityWeight(titleRef)
-
-  // Scroll parallax: text drifts up and fades faster than the badge
+  // Scroll: the text lifts away faster than the orbit, which sinks and fades
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
-  const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -160])
-  const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduce ? 1 : 0])
-  const badgeY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70])
+  const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -140])
+  const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, reduce ? 1 : 0])
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140])
+  const visualOpacity = useTransform(scrollYProgress, [0.25, 0.95], [1, reduce ? 1 : 0.1])
 
   return (
     <section
       ref={sectionRef}
       id="home"
       aria-labelledby="hero-title"
-      className="relative flex min-h-[100svh] flex-col overflow-hidden pt-24 pb-8 md:pt-28"
+      className="relative isolate overflow-hidden lg:min-h-[100svh]"
     >
-      {/* Background: interactive dot field + soft light */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <HeroField />
-        <div className="absolute -top-56 left-1/2 h-[560px] w-[960px] max-w-[170vw] -translate-x-1/2 rounded-full bg-accent/[0.14] blur-[140px]" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-ink" />
+      {/* Soft light behind the orbit + fade into the next section */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute top-[45%] right-[-12%] h-[75vh] w-[65vw] -translate-y-1/2 rounded-full bg-accent/[0.06] blur-[150px]" />
+        <div className="absolute right-[8%] bottom-[8%] h-[40vh] w-[30vw] rounded-full bg-warm/[0.045] blur-[130px]" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
       </div>
 
-      <Container className="relative flex flex-1 flex-col">
-        {/* Meta row */}
+      {/* Desktop: the orbit fills the right side of the screen */}
+      {isDesktop && (
         <motion.div
+          className="absolute inset-y-0 right-0 left-[44%] xl:left-[38%]"
+          style={{ y: visualY, opacity: visualOpacity }}
+        >
+          <HeroOrbit ready={ready} scrollProgress={scrollYProgress} className="absolute inset-0" />
+        </motion.div>
+      )}
+
+      <Container
+        size="wide"
+        className="pointer-events-none relative flex flex-col pt-28 pb-12 sm:pt-32 lg:min-h-[100svh] lg:justify-center lg:pt-24 lg:pb-28"
+      >
+        {isDesktop && (
+          <div className="pointer-events-auto absolute top-24 right-5 sm:right-8 lg:right-12">
+            <Tagline ready={ready} />
+          </div>
+        )}
+
+        <motion.div
+          className="pointer-events-auto relative z-10 max-w-[42rem] min-w-0 self-start"
+          style={{ y: textY, opacity: textOpacity }}
           initial="hidden"
           animate={state}
-          variants={item}
-          className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5 font-mono text-[11px] tracking-wide text-dim uppercase"
+          variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}
         >
-          <span className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {profile.status && (
-              <span className="inline-flex items-center gap-2.5 normal-case">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-ok opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-ok" />
-                </span>
-                <span className="text-muted">{profile.status}</span>
+          {profile.status && (
+            <motion.p variants={fade} className="mb-8 inline-flex items-center gap-2.5 text-[13px] text-fg/80 lg:hidden">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-accent" />
               </span>
-            )}
-            <span className="inline-flex items-center gap-2">
-              <MapPin className="size-3.5" aria-hidden="true" />
-              Based in {profile.location}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="tabular-nums">{time} GMT+8</span>
-            <HiddenBug id="hero" className="-my-1" />
-          </span>
-        </motion.div>
+              {profile.status}
+            </motion.p>
+          )}
 
-        <div className="grid flex-1 grid-cols-1 items-center gap-14 py-12 md:py-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
-          <motion.div
-            className="min-w-0"
-            style={{ y: textY, opacity: textOpacity }}
-            initial="hidden"
-            animate={state}
-            variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
-          >
-            <h1
-              ref={titleRef}
-              id="hero-title"
-              className="font-display text-[3.75rem] leading-[0.9] font-semibold tracking-[-0.05em] text-fg sm:text-8xl lg:text-[7rem] xl:text-[8rem]"
-            >
-              <SplitText text="Hi, I'm" className="block" letters />{' '}
-              <SplitText
-                text="Carlo."
-                letters
-                className="block"
-                wordClassName="bg-gradient-to-r from-white via-white to-accent bg-clip-text pr-[0.06em] text-transparent"
+          <h1 id="hero-title" className="font-display font-bold text-fg">
+            <motion.span variants={fade} className="label-caps mb-6 flex items-center gap-5 text-fg/90 sm:mb-7">
+              Hello, I'm {profile.firstName}
+              <motion.span
+                aria-hidden="true"
+                className="h-px w-14 origin-left bg-white/30 sm:w-20"
+                variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 1.2, ease: EASE, delay: 0.35 } } }}
               />
-            </h1>
+            </motion.span>
+            <span className="sr-only">: </span>
+            <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
+              <motion.span
+                variants={rise}
+                className="block text-[2.3rem] leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[2.85rem] xl:text-[3.75rem] 2xl:text-[4.25rem]"
+              >
+                Aspiring Developer
+              </motion.span>
+            </span>
+            <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
+              <motion.span
+                variants={rise}
+                className="text-sheen inline-block pr-[0.05em] text-[2.3rem] leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[2.85rem] xl:text-[3.75rem] 2xl:text-[4.25rem]"
+              >
+                &amp; QA Enthusiast
+              </motion.span>
+            </span>
+          </h1>
 
-            <motion.p
-              variants={item}
-              className="relative mt-7 max-w-xl font-display text-xl leading-snug font-medium text-fg/85 sm:text-2xl"
+          <motion.p
+            variants={fade}
+            className="mt-7 max-w-[30rem] text-[17px] leading-[1.7] font-light text-pretty text-muted sm:text-lg lg:max-w-[26rem] xl:max-w-[30rem]"
+          >
+            <span className="text-fg/90">Building, testing, and exploring digital experiences.</span> I'm an IT student
+            passionate about software development and quality assurance, turning ideas into working applications and
+            finding ways to make software better.
+          </motion.p>
+
+          <motion.div variants={fade} className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
+            <a href="#projects" className="group inline-flex items-center gap-5">
+              <Magnetic strength={0.4}>
+                <span className="relative grid size-14 place-items-center rounded-full border border-accent/80 text-accent transition-[background-color,color,box-shadow] duration-300 group-hover:bg-accent group-hover:text-ink group-hover:shadow-[0_0_40px_-6px_rgb(45_212_191/0.75)]">
+                  <ArrowDown className="size-5 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
+                </span>
+              </Magnetic>
+              <span className="label-caps font-semibold text-fg">Explore my projects</span>
+              <LongArrow className="hidden text-accent transition-transform duration-500 group-hover:translate-x-2 sm:block" />
+            </a>
+            <a
+              href="#contact"
+              className="label-caps bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 text-muted transition-[background-size,color] duration-300 hover:bg-[length:100%_1px] hover:text-fg"
             >
-              <span className="sr-only">{SUBTITLE}</span>
-              {/* Invisible copy reserves space so typing never shifts the layout */}
-              <span aria-hidden="true" className="invisible">
-                {SUBTITLE}
-              </span>
-              <span aria-hidden="true" className="absolute inset-0">
-                {output}
-                <span className={`caret ${done ? 'opacity-0 transition-opacity delay-[1500ms] duration-500' : ''}`} />
-              </span>
-            </motion.p>
-
-            <motion.p variants={item} className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
-              I'm an IT student passionate about software development, quality assurance, and technology. I enjoy
-              turning ideas into functional applications and finding ways to make software better.
-            </motion.p>
-
-            <motion.div variants={item} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Magnetic className="w-full sm:w-auto">
-                <Button href="#projects" size="lg" className="w-full">
-                  Explore My Projects
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </Button>
-              </Magnetic>
-              <Magnetic className="w-full sm:w-auto">
-                <Button href="#contact" size="lg" variant="secondary" className="w-full">
-                  Contact Me
-                </Button>
-              </Magnetic>
-            </motion.div>
+              Contact me
+            </a>
           </motion.div>
-
-          <motion.div className="relative min-w-0 lg:self-stretch" style={{ y: badgeY }}>
-            <IdBadge ready={introDone} />
-          </motion.div>
-        </div>
-
-        {/* Bottom row */}
-        <motion.div
-          initial="hidden"
-          animate={state}
-          variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay: 1.1, duration: 0.8 } } }}
-          className="hidden items-center justify-between border-t border-line pt-5 font-mono text-[11px] tracking-wide text-dim uppercase md:flex"
-        >
-          <ul className="flex gap-8">
-            {FOCUS.map((f, i) => (
-              <li key={f}>
-                <span className="text-white/25">({String(i + 1).padStart(2, '0')})</span> {f}
-              </li>
-            ))}
-          </ul>
-          <a href="#about" className="group inline-flex items-center gap-2 transition-colors hover:text-fg">
-            Scroll to explore
-            <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
-          </a>
         </motion.div>
+
+        {/* Phones and tablets: the orbit sits below the text */}
+        {!isDesktop && (
+          <div className="pointer-events-auto relative -mx-5 mt-12 sm:-mx-8">
+            <div className="absolute top-0 left-5 z-10 sm:left-8">
+              <Tagline ready={ready} />
+            </div>
+            <HeroOrbit ready={ready} layout="stacked" className="relative h-[24rem] sm:h-[30rem]" />
+          </div>
+        )}
       </Container>
+
+      {/* Scroll cue */}
+      <motion.a
+        href="#about"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: ready ? 1 : 0 }}
+        transition={{ duration: 1, delay: 1.6 }}
+        className="group absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2.5 text-dim transition-colors hover:text-fg lg:flex"
+      >
+        <span aria-hidden="true" className="scroll-cue h-12 w-px bg-white/15" />
+        <span aria-hidden="true" className="size-1 rounded-full bg-fg/80" />
+        <span className="font-mono text-[10px] tracking-[0.3em] uppercase">Scroll</span>
+        <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+      </motion.a>
     </section>
   )
 }

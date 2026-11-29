@@ -65,7 +65,7 @@ export default function AchievementWatchers() {
   useEffect(() => {
     console.log(
       '%c CV %c Hey there, fellow developer!',
-      'background:#4d8dff;color:#fff;font-weight:700;padding:3px 8px;border-radius:4px',
+      'background:#2dd4bf;color:#06090b;font-weight:700;padding:3px 8px;border-radius:4px',
       'color:#ededed;font-weight:600;padding:3px 6px',
     )
     console.log(

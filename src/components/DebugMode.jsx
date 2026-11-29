@@ -105,7 +105,7 @@ export default function DebugMode() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none fixed z-[91] rounded bg-accent px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-white shadow-lg"
+                className="pointer-events-none fixed z-[91] rounded bg-accent px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-ink shadow-lg"
                 style={{
                   left: Math.max(4, Math.min(target.rect.x, window.innerWidth - 220)),
                   top: target.rect.y > 24 ? target.rect.y - 22 : target.rect.y + target.rect.h + 4,

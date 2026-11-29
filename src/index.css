@@ -9,12 +9,12 @@
 @property --aurora-a {
   syntax: "<color>";
   inherits: true;
-  initial-value: #4d8dff;
+  initial-value: #2dd4bf;
 }
 @property --aurora-b {
   syntax: "<color>";
   inherits: true;
-  initial-value: #7c5cff;
+  initial-value: #f5a33b;
 }
 @property --tint {
   syntax: "<color>";
@@ -23,22 +23,24 @@
 }
 
 @theme {
-  --color-ink: #0a0a0a;
-  --color-surface: #111113;
-  --color-surface-2: #16161a;
+  /* Deep blue-black with a hint of teal, teal accent, warm amber highlight */
+  --color-ink: #06090b;
+  --color-surface: #0b1013;
+  --color-surface-2: #10161a;
   --color-line: rgb(255 255 255 / 0.08);
-  --color-fg: #ededed;
-  --color-muted: #a1a1aa;
-  --color-dim: #71717a;
-  --color-accent: #4d8dff;
-  --color-accent-hover: #6b9fff;
+  --color-fg: #eef2f3;
+  --color-muted: #9ba6ab;
+  --color-dim: #67737a;
+  --color-accent: #2dd4bf;
+  --color-accent-hover: #5eead4;
+  --color-warm: #f5a33b;
   --color-ok: #4ade80;
   --color-bug: #f87171;
 
   --animate-marquee: marquee 45s linear infinite;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -58,7 +60,7 @@
   }
 
   ::selection {
-    background: rgb(77 141 255 / 0.35);
+    background: rgb(45 212 191 / 0.3);
     color: #fff;
   }
 
@@ -69,22 +71,46 @@
 }
 
 @layer components {
-  /* Faint engineering grid used behind the hero */
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-    background-size: 56px 56px;
+  /* Signature teal → amber gradient text */
+  .text-gradient {
+    background-image: linear-gradient(90deg, #2dd4bf 0%, #4fe0cf 40%, #a8dfba 63%, #f2b864 84%, #f5a33b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  /* Brighter, accent-tinted grid revealed around the cursor in the hero */
-  .bg-grid-accent {
+  /* Warm amber → red, for the "Finding Bugs." headline */
+  .text-gradient-bug {
+    background-image: linear-gradient(90deg, #f5a33b, #f87171);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Same gradient plus a light sheen that sweeps across now and then (hero) */
+  .text-sheen {
     background-image:
-      linear-gradient(to right, rgb(77 141 255 / 0.35) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(77 141 255 / 0.35) 1px, transparent 1px);
-    background-size: 56px 56px;
-    -webkit-mask-image: radial-gradient(260px circle at var(--hx, -999px) var(--hy, -999px), black, transparent 75%);
-    mask-image: radial-gradient(260px circle at var(--hx, -999px) var(--hy, -999px), black, transparent 75%);
+      linear-gradient(100deg, transparent 44%, rgb(255 255 255 / 0.6) 50%, transparent 56%),
+      linear-gradient(90deg, #2dd4bf 0%, #4fe0cf 40%, #a8dfba 63%, #f2b864 84%, #f5a33b 100%);
+    background-size:
+      250% 100%,
+      100% 100%;
+    background-repeat: no-repeat;
+    background-position:
+      90% 0,
+      0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 8s ease-in-out 2.6s infinite;
+  }
+
+  /* Small spaced-out uppercase labels ("HELLO, I'M CARLO", "FEATURED WORK") */
+  .label-caps {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
   }
 
   /* Hidden bugs twitch now and then so sharp eyes can spot them */
@@ -126,7 +152,7 @@
     transition: opacity 0.35s ease;
     background: radial-gradient(
       420px circle at var(--mx, 50%) var(--my, 50%),
-      rgb(77 141 255 / 0.09),
+      rgb(45 212 191 / 0.07),
       transparent 45%
     );
   }
@@ -181,7 +207,7 @@ html.lenis body {
   -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.4);
 }
 .text-stroke-ink {
-  -webkit-text-stroke: 2px #0a0a0a;
+  -webkit-text-stroke: 2px #06090b;
 }
 .text-stroke-dim {
   -webkit-text-stroke: 1px rgb(255 255 255 / 0.14);
@@ -189,10 +215,10 @@ html.lenis body {
 
 /* ---------- ID badge (components/IdBadge.jsx) ---------- */
 .lanyard {
-  background: linear-gradient(90deg, #2a5bd0, #4d8dff 45%, #3770e8);
+  background: linear-gradient(90deg, #0f8577, #2dd4bf 45%, #18a594);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 6px 20px -8px rgb(77 141 255 / 0.7);
+    0 6px 20px -8px rgb(45 212 191 / 0.6);
 }
 .lanyard-text {
   writing-mode: vertical-rl;
@@ -212,7 +238,7 @@ html.lenis body {
 .badge-guilloche {
   background-image:
     repeating-radial-gradient(circle at 18% 12%, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 7px),
-    repeating-radial-gradient(circle at 88% 96%, rgb(77 141 255 / 0.06) 0 1px, transparent 1px 9px);
+    repeating-radial-gradient(circle at 88% 96%, rgb(45 212 191 / 0.06) 0 1px, transparent 1px 9px);
 }
 .badge-holo {
   background-image: linear-gradient(
@@ -271,7 +297,7 @@ html.lenis body {
 /* Slim, on-brand scrollbar */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.18) #0a0a0a;
+  scrollbar-color: rgb(255 255 255 / 0.18) #06090b;
 }
 
 /* Section-tinted ambient light (components/AmbientBackground.jsx) */
@@ -289,13 +315,13 @@ html {
 .aurora-blob-a {
   top: -38vmax;
   left: -30vmax;
-  background: radial-gradient(circle, color-mix(in srgb, var(--aurora-a) 15%, transparent), transparent 62%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--aurora-a) 10%, transparent), transparent 62%);
   animation: aurora-drift-a 26s ease-in-out infinite alternate;
 }
 .aurora-blob-b {
   right: -34vmax;
   bottom: -40vmax;
-  background: radial-gradient(circle, color-mix(in srgb, var(--aurora-b) 12%, transparent), transparent 62%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--aurora-b) 7%, transparent), transparent 62%);
   animation: aurora-drift-b 32s ease-in-out infinite alternate;
 }
 
@@ -314,8 +340,8 @@ html {
   background: conic-gradient(
     from var(--beam-angle),
     transparent 0 70%,
-    rgb(77 141 255 / 0.95) 80%,
-    rgb(248 113 113 / 0.85) 86%,
+    rgb(45 212 191 / 0.95) 80%,
+    rgb(245 163 59 / 0.85) 86%,
     transparent 92%
   );
   -webkit-mask:
@@ -439,19 +465,19 @@ html {
     transform: translate(-4px, 1px) skewX(-8deg);
     text-shadow:
       4px 0 #f87171,
-      -4px 0 #4d8dff;
+      -4px 0 #2dd4bf;
   }
   92% {
     transform: translate(4px, -1px);
     text-shadow:
       -3px 0 #f87171,
-      3px 0 #4d8dff;
+      3px 0 #2dd4bf;
     clip-path: inset(12% 0 52% 0);
   }
   93% {
     transform: translate(-2px, 0);
     text-shadow:
-      2px 0 #4d8dff,
+      2px 0 #2dd4bf,
       -2px 0 #f87171;
     clip-path: inset(58% 0 6% 0);
   }
@@ -536,6 +562,74 @@ html {
 @keyframes caret-blink {
   50% {
     opacity: 0;
+  }
+}
+
+/* ---------- Hero orbit (components/HeroOrbit.jsx) ---------- */
+
+/* Glowing specks drifting around the orbit */
+.speck {
+  animation: speck var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+/* Faint outer rings turn very slowly */
+.orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-spin 120s linear infinite;
+}
+.orbit-spin-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-spin 90s linear infinite reverse;
+}
+
+/* "Scroll" cue: a light travels down the line */
+.scroll-cue {
+  position: relative;
+  overflow: hidden;
+}
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -45%;
+  width: 100%;
+  height: 45%;
+  background: linear-gradient(to bottom, transparent, var(--color-accent));
+  animation: scroll-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes sheen {
+  0% {
+    background-position:
+      90% 0,
+      0 0;
+  }
+  35%,
+  100% {
+    background-position:
+      10% 0,
+      0 0;
+  }
+}
+@keyframes speck {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: var(--o1, 0.95);
+  }
+  to {
+    transform: translate3d(var(--dx, 6px), var(--dy, -14px), 0);
+    opacity: var(--o2, 0.3);
+  }
+}
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scroll-cue {
+  to {
+    top: 100%;
   }
 }
 
