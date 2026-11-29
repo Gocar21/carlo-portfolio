@@ -10,6 +10,9 @@ export const EVENTS = {
   focusTerminal: 'portfolio:focus-terminal',
   openGame: 'portfolio:open-game',
   toggleDebug: 'portfolio:toggle-debug',
+  openAchievements: 'portfolio:open-achievements',
+  debugChanged: 'portfolio:debug-changed', // detail: boolean
+  gameOver: 'portfolio:game-over', // detail: { score }
 }
 
 export function emit(name, detail) {

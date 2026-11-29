@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 import { useFancyPointer } from '../hooks/useMediaQuery'
 
-const SIZES = { default: 34, link: 60, view: 92, bug: 46, text: 0 }
+const SIZES = { default: 34, link: 60, view: 92, drag: 84, bug: 46, text: 0, lens: 0 }
+const BUBBLES = new Set(['view', 'drag'])
+const NO_DOT = new Set(['view', 'drag', 'text', 'lens'])
 
 /**
  * Custom cursor: a precise dot plus a trailing ring that reacts to what's underneath.
@@ -77,8 +79,9 @@ export default function Cursor() {
   if (!enabled) return null
 
   const size = SIZES[variant] ?? SIZES.default
+  const bubble = BUBBLES.has(variant)
   const ringStyle =
-    variant === 'view'
+    bubble
       ? 'bg-accent text-white'
       : variant === 'bug'
         ? 'border-2 border-bug bg-bug/10'
@@ -92,15 +95,17 @@ export default function Cursor() {
           animate={{ width: size, height: size, opacity: visible && size > 0 ? 1 : 0, scale: pressed ? 0.85 : 1 }}
           transition={{ type: 'spring', stiffness: 320, damping: 26 }}
         >
-          {variant === 'view' && (
-            <span className="text-[11px] font-medium tracking-[0.12em] uppercase">{label || 'View'}</span>
+          {bubble && (
+            <span className="text-[11px] font-medium tracking-[0.12em] uppercase">
+              {label || (variant === 'drag' ? 'Drag' : 'View')}
+            </span>
           )}
         </motion.div>
       </motion.div>
       <motion.div className="fixed top-0 left-0" style={{ x, y }}>
         <div
           className={`absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white mix-blend-difference transition-opacity duration-200 ${
-            visible && variant !== 'view' && variant !== 'text' ? 'opacity-100' : 'opacity-0'
+            visible && !NO_DOT.has(variant) ? 'opacity-100' : 'opacity-0'
           }`}
         />
       </motion.div>

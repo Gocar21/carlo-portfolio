@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Bug, Code, Copy, Gamepad2, CornerDownLeft, ExternalLink, FolderOpen, Search, Terminal } from 'lucide-react'
+import { ArrowRight, Bug, Code, Copy, Gamepad2, Trophy, CornerDownLeft, ExternalLink, FolderOpen, Search, Terminal } from 'lucide-react'
 import { navItems } from '../data/navigation'
 import { projects } from '../data/projects'
 import { contact, socials } from '../data/profile'
 import { useBugHunt } from '../context/BugHuntContext'
+import { useAchievements } from '../context/AchievementsContext'
 import { EVENTS, emit, scrollToSection } from '../lib/events'
 import { useWindowEvent } from '../hooks/useWindowEvent'
 
@@ -20,12 +21,14 @@ export default function CommandPalette() {
   const listRef = useRef(null)
   const restoreFocus = useRef(null)
   const bugHunt = useBugHunt()
+  const { unlock, count: achievementCount, total: achievementTotal } = useAchievements()
 
   const show = () => {
     restoreFocus.current = document.activeElement
     setQuery('')
     setIndex(0)
     setOpen(true)
+    unlock('power-user')
   }
   const hide = () => {
     setOpen(false)
@@ -71,8 +74,8 @@ export default function CommandPalette() {
           label: 'Use the interactive terminal',
           icon: Terminal,
           run: () => {
-            scrollToSection('home')
-            setTimeout(() => emit(EVENTS.focusTerminal), 500)
+            scrollToSection('playground')
+            setTimeout(() => emit(EVENTS.focusTerminal), 900)
           },
         },
         {
@@ -90,6 +93,14 @@ export default function CommandPalette() {
           hint: 'game',
           icon: Gamepad2,
           run: () => emit(EVENTS.openGame),
+        },
+        {
+          id: 'achievements',
+          group: 'Actions',
+          label: 'View achievements',
+          hint: `${achievementCount}/${achievementTotal}`,
+          icon: Trophy,
+          run: () => emit(EVENTS.openAchievements),
         },
         {
           id: 'debug',
@@ -123,7 +134,7 @@ export default function CommandPalette() {
             run: () => window.open(s.url, '_blank', 'noopener,noreferrer'),
           })),
       ].filter(Boolean),
-    [bugHunt.active, bugHunt.found.length, bugHunt.total, bugHunt.start],
+    [bugHunt.active, bugHunt.found.length, bugHunt.total, bugHunt.start, achievementCount, achievementTotal],
   )
 
   const filtered = useMemo(() => {

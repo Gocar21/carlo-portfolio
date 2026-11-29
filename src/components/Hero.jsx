@@ -4,7 +4,7 @@ import Container from './ui/Container'
 import Button from './ui/Button'
 import Magnetic from './ui/Magnetic'
 import SplitText from './ui/SplitText'
-import HeroVisual from './HeroVisual'
+import IdBadge from './IdBadge'
 import HeroField from './HeroField'
 import HiddenBug from './bughunt/HiddenBug'
 import { profile } from '../data/profile'
@@ -49,22 +49,23 @@ export default function Hero() {
           variants={item}
           className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5 font-mono text-[11px] tracking-wide text-dim uppercase"
         >
-          {profile.status ? (
-            <span className="inline-flex items-center gap-2.5 normal-case">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-ok opacity-60" />
-                <span className="relative inline-flex size-2 rounded-full bg-ok" />
+          <span className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {profile.status && (
+              <span className="inline-flex items-center gap-2.5 normal-case">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-ok opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-ok" />
+                </span>
+                <span className="text-muted">{profile.status}</span>
               </span>
-              <span className="text-muted">{profile.status}</span>
+            )}
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              Based in {profile.location}
             </span>
-          ) : (
-            <span />
-          )}
+          </span>
           <span className="inline-flex items-center gap-2">
-            <MapPin className="size-3.5" aria-hidden="true" />
-            Based in {profile.location}
-            <span className="hidden text-white/20 sm:inline">/</span>
-            <span className="hidden tabular-nums sm:inline">{time} GMT+8</span>
+            <span className="tabular-nums">{time} GMT+8</span>
             <HiddenBug id="hero" className="-my-1" />
           </span>
         </motion.div>
@@ -123,7 +124,9 @@ export default function Hero() {
             </motion.div>
           </motion.div>
 
-          <HeroVisual ready={introDone} />
+          <div className="relative min-w-0 lg:self-stretch">
+            <IdBadge ready={introDone} />
+          </div>
         </div>
 
         {/* Bottom row */}

@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { Bug, Check, Gamepad2, LoaderCircle } from 'lucide-react'
-import { EVENTS, emit } from '../lib/events'
+import { ArrowDown, Bug, Check, LoaderCircle } from 'lucide-react'
 import Container from './ui/Container'
 import Reveal from './ui/Reveal'
-import Button from './ui/Button'
-import { useBugHunt } from '../context/BugHuntContext'
 
 const testCases = [
   'Finding and identifying software bugs',
@@ -105,30 +102,24 @@ function TestRunner() {
   )
 }
 
-/** Invitation to the Bug Hunt game. */
-function BugHuntCallout() {
-  const { active, found, total, complete, start } = useBugHunt()
+/** Points testers-at-heart to the Playground section. */
+function PlaygroundLink() {
   return (
-    <div className="mt-10 flex flex-col gap-4 rounded-xl border border-bug/20 bg-bug/[0.04] p-5">
-      <div className="flex gap-3">
+    <a
+      href="#playground"
+      className="group mt-10 flex items-center justify-between gap-4 rounded-xl border border-bug/20 bg-bug/[0.04] p-5 transition-colors hover:border-bug/40 hover:bg-bug/[0.07]"
+    >
+      <span className="flex gap-3">
         <Bug className="mt-0.5 size-5 shrink-0 text-bug" aria-hidden="true" />
-        <div>
-          <p className="font-medium text-fg">Think you'd make a good tester?</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">
-            {total} tiny bugs are hiding around this site. Can you find them all?
-          </p>
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        <Button variant="secondary" onClick={start}>
-          {complete ? 'All squashed ✓' : active ? `${found.length}/${total} found` : 'Start the bug hunt'}
-        </Button>
-        <Button onClick={() => emit(EVENTS.openGame)}>
-          <Gamepad2 className="size-4" aria-hidden="true" />
-          Play Bug Smasher
-        </Button>
-      </div>
-    </div>
+        <span>
+          <span className="block font-medium text-fg">Think you'd make a good tester?</span>
+          <span className="mt-1 block text-sm leading-relaxed text-muted">
+            Hunt for hidden bugs and play Bug Smasher in the Playground.
+          </span>
+        </span>
+      </span>
+      <ArrowDown className="size-5 shrink-0 text-bug transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+    </a>
   )
 }
 
@@ -182,7 +173,7 @@ export default function TestingInterest() {
           </Reveal>
 
           <Reveal delay={0.18}>
-            <BugHuntCallout />
+            <PlaygroundLink />
           </Reveal>
         </div>
 

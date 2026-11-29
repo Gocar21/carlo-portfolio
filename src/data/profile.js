@@ -34,7 +34,7 @@ export const contact = {
 }
 
 export const socials = [
-  { id: 'github', label: 'GitHub', url: '' }, // e.g. 'https://github.com/your-username'
+  { id: 'github', label: 'GitHub', url: 'https://github.com/Gocar21' },
   { id: 'linkedin', label: 'LinkedIn', url: '' }, // e.g. 'https://www.linkedin.com/in/your-profile'
   { id: 'facebook', label: 'Facebook', url: '' }, // e.g. 'https://www.facebook.com/your-profile'
 ]

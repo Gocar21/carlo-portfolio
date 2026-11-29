@@ -9,8 +9,41 @@ import Magnetic from './ui/Magnetic'
 import { navItems } from '../data/navigation'
 import { profile } from '../data/profile'
 import { useActiveSection } from '../hooks/useActiveSection'
+import { useScramble } from '../hooks/useScramble'
 
 const sectionIds = navItems.map((item) => item.id)
+
+/** Desktop nav link whose label decodes like a terminal on hover. */
+function NavLink({ item, isActive }) {
+  const [output, scramble] = useScramble(item.label, { duration: 420 })
+  return (
+    <li className={item.wideOnly ? 'hidden xl:block' : undefined}>
+      <a
+        href={`#${item.id}`}
+        onMouseEnter={scramble}
+        aria-current={isActive ? 'true' : undefined}
+        className={`relative block rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+          isActive ? 'text-fg' : 'text-muted hover:text-fg'
+        }`}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="nav-indicator"
+            className="absolute inset-0 rounded-full border border-white/10 bg-white/[0.07]"
+            transition={{ type: 'spring', bounce: 0.18, duration: 0.5 }}
+          />
+        )}
+        <span className="relative inline-block whitespace-nowrap">
+          <span className="invisible">{item.label}</span>
+          <span aria-hidden="true" className="absolute inset-0">
+            {output}
+          </span>
+          <span className="sr-only">{item.label}</span>
+        </span>
+      </a>
+    </li>
+  )
+}
 
 export default function Navbar() {
   const active = useActiveSection(sectionIds)
@@ -75,29 +108,9 @@ export default function Navbar() {
 
           <nav aria-label="Primary" className="hidden md:block">
             <ul className="flex items-center gap-1 rounded-full border border-line bg-white/[0.02] p-1">
-              {navItems.map((item) => {
-                const isActive = active === item.id
-                return (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={`relative block rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                        isActive ? 'text-fg' : 'text-muted hover:text-fg'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-indicator"
-                          className="absolute inset-0 rounded-full border border-white/10 bg-white/[0.07]"
-                          transition={{ type: 'spring', bounce: 0.18, duration: 0.5 }}
-                        />
-                      )}
-                      <span className="relative">{item.label}</span>
-                    </a>
-                  </li>
-                )
-              })}
+              {navItems.map((item) => (
+                <NavLink key={item.id} item={item} isActive={active === item.id} />
+              ))}
             </ul>
           </nav>
 

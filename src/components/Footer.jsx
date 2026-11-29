@@ -1,15 +1,21 @@
 import { motion } from 'framer-motion'
-import { ArrowUp } from 'lucide-react'
+import { ArrowUp, Trophy } from 'lucide-react'
 import Container from './ui/Container'
 import SocialIcon from './ui/SocialIcon'
 import HiddenBug from './bughunt/HiddenBug'
 import { navItems } from '../data/navigation'
 import { profile, socials } from '../data/profile'
 import { useClock } from '../hooks/useClock'
+import { useAchievements } from '../context/AchievementsContext'
+
+const WORDMARK = 'Carlo.'
+const underline =
+  'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 hover:bg-[length:100%_1px]'
 
 export default function Footer() {
   const year = new Date().getFullYear()
   const time = useClock(profile.timeZone)
+  const { count, total, setCaseOpen } = useAchievements()
 
   return (
     <footer className="border-t border-line">
@@ -22,6 +28,14 @@ export default function Footer() {
             <span className="font-display text-base font-medium text-fg">{profile.name}</span>
           </a>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">Designed and developed with curiosity.</p>
+          <button
+            type="button"
+            onClick={() => setCaseOpen(true)}
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 font-mono text-xs text-dim transition-colors hover:border-amber-300/40 hover:text-fg"
+          >
+            <Trophy className="size-3.5 text-amber-300" aria-hidden="true" />
+            Achievements {count}/{total}
+          </button>
         </div>
 
         <nav aria-label="Footer">
@@ -29,7 +43,7 @@ export default function Footer() {
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
             {navItems.map((item) => (
               <li key={item.id}>
-                <a href={`#${item.id}`} className="text-sm text-muted transition-colors hover:text-fg">
+                <a href={`#${item.id}`} className={`text-sm text-muted hover:text-fg ${underline}`}>
                   {item.label}
                 </a>
               </li>
@@ -84,16 +98,27 @@ export default function Footer() {
         </a>
       </Container>
 
-      {/* Signature wordmark */}
+      {/* Signature wordmark: each letter lifts and lights up on hover */}
       <div aria-hidden="true" className="relative h-[19vw] overflow-hidden select-none">
         <motion.p
-          className="absolute inset-x-0 top-0 text-center font-display text-[30vw] leading-[0.8] font-bold tracking-[-0.07em] text-transparent bg-gradient-to-b from-white/[0.14] via-white/[0.05] to-transparent bg-clip-text"
+          className="absolute inset-x-0 top-0 flex justify-center font-display text-[30vw] leading-[0.8] font-bold tracking-[-0.07em]"
           initial={{ y: '35%' }}
           whileInView={{ y: '0%' }}
           viewport={{ once: true }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         >
-          Carlo<span className="text-accent/40">.</span>
+          {WORDMARK.split('').map((ch, i) => (
+            <span
+              key={i}
+              className={`inline-block bg-gradient-to-b bg-clip-text text-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[7%] ${
+                ch === '.'
+                  ? 'from-accent/70 via-accent/25 to-transparent'
+                  : 'from-white/[0.16] via-white/[0.05] to-transparent hover:from-white/45 hover:via-accent/25'
+              }`}
+            >
+              {ch}
+            </span>
+          ))}
         </motion.p>
       </div>
     </footer>

@@ -45,15 +45,26 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 
 **Project screenshots:** put an image in `src/assets/`, import it in `data/projects.js`, and set `image: yourImport` on that project. Until then, an illustrated preview is shown.
 
+**Your photo also appears on the hanging ID badge** in the hero, so it's the single biggest upgrade you can make.
+
+**Share preview image:** `public/og-image.png` (1200×630) is what Facebook, Messenger and LinkedIn show when the link is shared. If you change the site's domain, update the URLs in the `og:`/`twitter:` tags and JSON-LD in `index.html`. Facebook caches previews; use the [Sharing Debugger](https://developers.facebook.com/tools/debug/) to refresh it.
+
 ## Interactive features
 
 | Feature | Where | How to customize |
 | --- | --- | --- |
-| **Interactive terminal** | Hero | Commands live in `components/Terminal.jsx` (`execute` switch). Content comes from `src/data/`. |
+| **Hanging ID badge** | Hero | `components/IdBadge.jsx`. Drag & throw (mouse), click/tap to flip; holographic sheen follows the pointer. Text comes from `data/profile.js`. |
+| **Build / Break lens** | Between Projects and QA | `components/BuildBreak.jsx`. The cursor reveals the hidden "I BREAK SOFTWARE." layer; on touch it drifts and a tap reveals it. |
+| **Achievements** | Toasts + trophy case (Playground, footer, palette, terminal `achievements`) | List in `data/achievements.js`; unlock anywhere with `useAchievements().unlock('id')`. Saved in the visitor's browser. |
+| **Playground** | Bento grid section | `components/Playground.jsx`: terminal, Bug Smasher, Bug Hunt, Debug Mode, achievements, palette. |
+| **Interactive terminal** | Playground | Commands live in `components/Terminal.jsx` (`execute` switch). Typing skips the boot animation. Content comes from `src/data/`. |
+| **Horizontal learning journey** | Experience (desktop) | `components/Journey.jsx`. Vertical timeline on phones/tablets and for reduced motion. |
+| Decoding labels, scroll-speed marquee, interactive footer letters | Headings, nav hover, below hero, footer | `hooks/useScramble.js`, `ui/ScrambleText.jsx`, `Marquee.jsx`, `Footer.jsx`. |
+| Small easter eggs | Browser tab & DevTools console | "Come back!" tab title when you switch tabs; a hello for developers in the console (`achievements/AchievementWatchers.jsx`). |
 | **Bug Hunt game** | 6 hidden bugs + tracker (bottom-right) | Bug list in `context/BugHuntContext.jsx` (`BUGS`). Place one with `<HiddenBug id="..." />`. Progress is saved in the visitor's browser. |
 | **Command palette** | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> or the search button | Items in `components/CommandPalette.jsx`. |
 | **Project filter** | Projects | `FILTERS` in `components/Projects.jsx`. |
-| **Bug Smasher mini-game** | QA section button, terminal `play`, palette | `components/game/BugSmasher.jsx` (round length, points, ranks at the top). Best score is saved in the visitor's browser. |
+| **Bug Smasher mini-game** | Playground, terminal `play`, palette | `components/game/BugSmasher.jsx` (round length, points, ranks at the top). Best score is saved in the visitor's browser. |
 | **Debug Mode easter egg** | Konami code ↑↑↓↓←→←→BA, terminal `debug`, palette | `components/DebugMode.jsx`. |
 | **Skill map** | Skills section (tablet & desktop) | Built automatically from `data/skills.js`; "used in" comes from project `tech` and journey `tags`. |
 | Cursor grid glow, 3D card tilt, scroll progress bar | Hero, project cards, top of page | Disabled automatically for "reduce motion" users. |
@@ -86,12 +97,19 @@ Any static host works. **Vercel** or **Netlify**: import the repo; build command
 ```
 src/
   components/
-    Navbar.jsx  Hero.jsx  HeroVisual.jsx  About.jsx  Skills.jsx
-    Projects.jsx  TestingInterest.jsx  Journey.jsx  Contact.jsx  Footer.jsx
-    projects/   ProjectCard, ProjectCover, ProjectModal
-    ui/         Button, Container, Reveal, SectionHeading, SocialIcon, Spotlight
-  data/         profile, skills, projects, journey, navigation
-  hooks/        useActiveSection (nav indicator), useTypewriter (hero subtitle)
+    Navbar  Hero  IdBadge  HeroField  Marquee  About  Skills  SkillMap  Projects
+    BuildBreak  TestingInterest  Playground  Terminal  Journey  Contact  Footer
+    Preloader  Cursor  CommandPalette  DebugMode  ScrollProgress
+    achievements/  AchievementToast, TrophyCase, AchievementWatchers
+    bughunt/       HiddenBug, BugHuntHud
+    game/          BugSmasher
+    projects/      ProjectCard, ProjectCover, ProjectIndex, ProjectModal
+    ui/            Button, Container, Reveal, SectionHeading, SplitText, ScrambleText,
+                   ScrollText, CountUp, Magnetic, Spotlight, SocialIcon
+  context/      IntroContext, AchievementsContext, BugHuntContext
+  data/         profile, skills, projects, journey, navigation, achievements
+  hooks/        useActiveSection, useTypewriter, useScramble, useClock, useMediaQuery, useWindowEvent
+  lib/          events (cross-component events), smoothScroll (Lenis)
   assets/       your photo and screenshots
   App.jsx  main.jsx  index.css (theme colors + fonts in @theme)
 ```

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
@@ -7,6 +7,9 @@ import ProjectCard from './projects/ProjectCard'
 import ProjectModal from './projects/ProjectModal'
 import ProjectIndex from './projects/ProjectIndex'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useAchievements } from '../context/AchievementsContext'
+
+const OPENED_KEY = 'carlo-portfolio:opened-projects'
 import { projects } from '../data/projects'
 import { EVENTS } from '../lib/events'
 import { useWindowEvent } from '../hooks/useWindowEvent'
@@ -21,6 +24,19 @@ export default function Projects() {
   const [selected, setSelected] = useState(null)
   const [filter, setFilter] = useState('all')
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const { unlock } = useAchievements()
+
+  useEffect(() => {
+    if (!selected) return
+    try {
+      const opened = new Set(JSON.parse(localStorage.getItem(OPENED_KEY) || '[]'))
+      opened.add(selected.id)
+      localStorage.setItem(OPENED_KEY, JSON.stringify([...opened]))
+      if (projects.every((p) => opened.has(p.id))) unlock('case-closed')
+    } catch {
+      // Storage unavailable: skip the achievement
+    }
+  }, [selected, unlock])
   const close = useCallback(() => setSelected(null), [])
 
   // The terminal and command palette can open a project by id

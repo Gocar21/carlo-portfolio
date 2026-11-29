@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BadgeCheck, Bug, Play, RotateCcw, Timer, Trophy, X } from 'lucide-react'
-import { EVENTS } from '../../lib/events'
+import { EVENTS, emit } from '../../lib/events'
+import { useAchievements } from '../../context/AchievementsContext'
 import { useWindowEvent } from '../../hooks/useWindowEvent'
 
 /**
@@ -57,7 +58,7 @@ function spawn(elapsed) {
   }
 }
 
-function readBest() {
+export function readBestScore() {
   try {
     return Number(localStorage.getItem(BEST_KEY)) || 0
   } catch {
@@ -71,7 +72,8 @@ export default function BugSmasher() {
   const [, setFrame] = useState(0)
   const [score, setScore] = useState(0)
   const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS)
-  const [best, setBest] = useState(readBest)
+  const [best, setBest] = useState(readBestScore)
+  const { unlock } = useAchievements()
   const [result, setResult] = useState(null)
   const [effects, setEffects] = useState([])
 
@@ -148,7 +150,7 @@ export default function BugSmasher() {
 
       if (remaining <= 0) {
         const final = scoreRef.current
-        const previousBest = readBest()
+        const previousBest = readBestScore()
         const isBest = final > previousBest
         if (isBest) {
           try {
@@ -159,6 +161,9 @@ export default function BugSmasher() {
           setBest(final)
         }
         entities.current = []
+        unlock('arcade')
+        if (final >= 30) unlock('lead-qa')
+        emit(EVENTS.gameOver, { score: final })
         setResult({ score: final, rank: rankFor(final), isBest, ...stats.current })
         setPhase('over')
         return
@@ -188,7 +193,7 @@ export default function BugSmasher() {
 
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [phase])
+  }, [phase, unlock])
 
   const squash = (en, e) => {
     e.preventDefault()

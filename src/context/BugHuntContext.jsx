@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useAchievements } from './AchievementsContext'
 
 /**
  * Bug Hunt: small bugs are hidden around the site (<HiddenBug id="..." />).
@@ -32,6 +33,12 @@ export function BugHuntProvider({ children }) {
   const [hudOpen, setHudOpen] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
   const previousCount = useRef(state.found.length)
+  const { unlock } = useAchievements()
+
+  useEffect(() => {
+    if (state.found.length >= 1) unlock('first-bug')
+    if (state.found.length === BUGS.length) unlock('exterminator')
+  }, [state.found.length, unlock])
 
   useEffect(() => {
     try {

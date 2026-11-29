@@ -1,12 +1,179 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import HiddenBug from './bughunt/HiddenBug'
 import { journey } from '../data/journey'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
-export default function Journey() {
+const HEADING = {
+  id: 'journey-title',
+  index: '06',
+  label: 'experience',
+  title: 'My Learning Journey',
+  description: "No job titles here yet. Just the path I've taken as an IT student, one technology and one project at a time.",
+}
+
+const pad = (n) => String(n).padStart(2, '0')
+
+function StageMeta({ step, i }) {
+  return (
+    <p className="flex flex-wrap items-center gap-3 font-mono text-[11px] tracking-wide text-dim uppercase">
+      Stage {pad(i + 1)}
+      {step.period && <span>· {step.period}</span>}
+      {step.current && (
+        <span className="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-accent normal-case">ongoing</span>
+      )}
+      {step.bug && <HiddenBug id={step.bug} />}
+    </p>
+  )
+}
+
+function Tags({ tags }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5" aria-label="Related technologies">
+      {tags.map((tag) => (
+        <li key={tag} className="rounded bg-white/[0.05] px-2 py-1 font-mono text-[11px] text-muted">
+          {tag}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/* ---------- Desktop: pinned, horizontally scrolling track ---------- */
+
+function HorizontalJourney() {
+  const sectionRef = useRef(null)
+  const containerRef = useRef(null)
+  const trackRef = useRef(null)
+  const [distance, setDistance] = useState(0)
+  const [padLeft, setPadLeft] = useState(32)
+
+  // Measure how far the track must travel, and align it with the page grid
+  useEffect(() => {
+    const measure = () => {
+      const c = containerRef.current
+      if (c) setPadLeft(c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft))
+      if (trackRef.current) setDistance(Math.max(0, trackRef.current.offsetWidth - window.innerWidth))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(trackRef.current)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, (v) => -v * distance)
+  const fill = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 })
+  const stage = useTransform(scrollYProgress, (v) => pad(Math.min(journey.length, Math.floor(v * journey.length) + 1)))
+
+  return (
+    <section
+      id="journey"
+      ref={sectionRef}
+      aria-labelledby="journey-title"
+      className="relative -scroll-mt-20"
+      style={{ height: `calc(100vh + ${distance}px)` }}
+    >
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        <Container ref={containerRef} className="flex items-end justify-between gap-10">
+          <SectionHeading {...HEADING} spacing="mb-10" />
+          <p className="mb-12 shrink-0 font-mono text-sm text-dim" aria-hidden="true">
+            <motion.span className="text-fg tabular-nums">{stage}</motion.span> / {pad(journey.length)}
+          </p>
+        </Container>
+
+        <motion.ol
+          ref={trackRef}
+          style={{ x, paddingLeft: padLeft }}
+          className="relative mt-8 flex w-max gap-6 pr-[24vw]"
+        >
+          {/* Rail with a fill that tracks progress */}
+          <span aria-hidden="true" className="absolute -top-6 right-0 h-px bg-line" style={{ left: padLeft }} />
+          <motion.span
+            aria-hidden="true"
+            className="absolute -top-6 right-0 h-px origin-left bg-gradient-to-r from-accent/40 to-accent"
+            style={{ left: padLeft, scaleX: fill }}
+          />
+
+          {journey.map((step, i) => (
+            <li key={step.title} className="relative w-[24rem] shrink-0 xl:w-[26rem]">
+              <span
+                aria-hidden="true"
+                className={`absolute -top-[1.85rem] left-0 size-3 rounded-full border-2 bg-ink ${
+                  step.current ? 'border-accent' : 'border-white/30'
+                }`}
+              />
+              <article
+                className={`group flex h-[min(23rem,44vh)] flex-col rounded-2xl border p-8 transition-colors duration-300 ${
+                  step.current
+                    ? 'border-accent/40 bg-accent/[0.06]'
+                    : 'border-line bg-surface/50 hover:border-white/15'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <StageMeta step={step} i={i} />
+                  <span
+                    aria-hidden="true"
+                    className="text-stroke-dim font-display text-6xl leading-none font-bold text-transparent transition-colors duration-500 group-hover:text-white/10"
+                  >
+                    {pad(i + 1)}
+                  </span>
+                </div>
+                <h3 className="mt-auto font-display text-2xl font-semibold tracking-tight text-fg">{step.title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted">{step.description}</p>
+                <div className="mt-5">
+                  <Tags tags={step.tags} />
+                </div>
+              </article>
+            </li>
+          ))}
+
+          <li className="relative w-[24rem] shrink-0">
+            <span aria-hidden="true" className="absolute -top-[1.85rem] left-0 size-3 rounded-full border-2 border-dashed border-accent bg-ink" />
+            <a
+              href="#contact"
+              className="group flex h-[min(23rem,44vh)] flex-col justify-between rounded-2xl border border-dashed border-accent/40 p-8 transition-colors duration-300 hover:bg-accent/[0.06]"
+            >
+              <p className="font-mono text-[11px] tracking-wide text-accent uppercase">Next stage</p>
+              <div>
+                <p className="font-display text-4xl leading-tight font-semibold tracking-tight text-fg">
+                  Your team,
+                  <br />
+                  maybe?
+                </p>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                  Open to opportunities to learn, build, and test alongside a real team.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 font-medium text-accent">
+                Let's talk
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </a>
+          </li>
+        </motion.ol>
+
+        <Container className="mt-10">
+          <p className="font-mono text-[11px] tracking-wide text-dim uppercase" aria-hidden="true">
+            Keep scrolling to travel →
+          </p>
+        </Container>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- Phones, tablets and reduced motion: vertical timeline ---------- */
+
+function VerticalJourney() {
   const listRef = useRef(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 60%'] })
@@ -15,17 +182,10 @@ export default function Journey() {
     <section id="journey" aria-labelledby="journey-title" className="relative py-24 md:py-32">
       <Container className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionHeading
-            id="journey-title"
-            index="05"
-            label="experience"
-            title="My Learning Journey"
-            description="No job titles here yet. Just the path I've taken as an IT student, one technology and one project at a time."
-          />
+          <SectionHeading {...HEADING} />
         </div>
 
         <ol ref={listRef} className="relative">
-          {/* Track + scroll-linked progress line */}
           <span aria-hidden="true" className="absolute top-2 bottom-2 left-[11px] w-px bg-line" />
           <motion.span
             aria-hidden="true"
@@ -43,27 +203,15 @@ export default function Journey() {
               >
                 <span className={`size-2 rounded-full ${step.current ? 'animate-pulse bg-accent' : 'bg-white/30'}`} />
               </span>
-
-              <div className="group rounded-xl border border-transparent p-0 transition-colors sm:-m-4 sm:p-4 sm:hover:border-line sm:hover:bg-white/[0.02]">
-                <p className="mb-2 flex items-center gap-3 font-mono text-[11px] tracking-wide text-dim uppercase">
-                  Stage {String(i + 1).padStart(2, '0')}
-                  {step.period && <span>· {step.period}</span>}
-                  {step.current && (
-                    <span className="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-accent normal-case">
-                      ongoing
-                    </span>
-                  )}
-                  {step.bug && <HiddenBug id={step.bug} />}
-                </p>
+              <div className="rounded-xl border border-transparent transition-colors sm:-m-4 sm:p-4 sm:hover:border-line sm:hover:bg-white/[0.02]">
+                <div className="mb-2">
+                  <StageMeta step={step} i={i} />
+                </div>
                 <h3 className="font-display text-lg font-medium text-fg sm:text-xl">{step.title}</h3>
                 <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-muted">{step.description}</p>
-                <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Related technologies">
-                  {step.tags.map((tag) => (
-                    <li key={tag} className="rounded bg-white/[0.05] px-2 py-1 font-mono text-[11px] text-muted">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-4">
+                  <Tags tags={step.tags} />
+                </div>
               </div>
             </Reveal>
           ))}
@@ -71,4 +219,10 @@ export default function Journey() {
       </Container>
     </section>
   )
+}
+
+export default function Journey() {
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const reduceMotion = useReducedMotion()
+  return isDesktop && !reduceMotion ? <HorizontalJourney /> : <VerticalJourney />
 }

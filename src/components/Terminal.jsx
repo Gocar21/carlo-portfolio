@@ -4,6 +4,7 @@ import { profile, contact, socials } from '../data/profile'
 import { skillGroups } from '../data/skills'
 import { projects } from '../data/projects'
 import { useBugHunt } from '../context/BugHuntContext'
+import { useAchievements } from '../context/AchievementsContext'
 import { EVENTS, emit, scrollToSection } from '../lib/events'
 import { useWindowEvent } from '../hooks/useWindowEvent'
 
@@ -35,6 +36,8 @@ const SECTIONS = {
   projects: 'projects',
   qa: 'testing',
   testing: 'testing',
+  playground: 'playground',
+  lab: 'playground',
   journey: 'journey',
   experience: 'journey',
   contact: 'contact',
@@ -63,6 +66,7 @@ const help = () => [
     ['bugs', 'start the bug hunt'],
     ['play', 'play Bug Smasher'],
     ['debug', 'toggle debug mode'],
+    ['achievements', 'your trophy case'],
     ['hire carlo', 'the best command'],
     ['clear', 'clear the screen'],
   ].map(([cmd, desc]) => ln([[`  ${cmd.padEnd(15)}`, 'accent'], [desc, 'dim']])),
@@ -111,20 +115,23 @@ const COMPLETIONS = [
   'bugs',
   'play',
   'debug',
+  'achievements',
   'hire carlo',
   'clear',
   ...Object.keys(FILES).map((f) => `cat ${f}`),
-  ...['about', 'skills', 'projects', 'qa', 'journey', 'contact'].map((s) => `goto ${s}`),
+  ...['about', 'skills', 'projects', 'qa', 'playground', 'journey', 'contact'].map((s) => `goto ${s}`),
   ...projects.map((_, i) => `open ${i + 1}`),
 ]
 
-const QUICK = ['help', 'whoami', 'projects', 'play', 'debug', 'hire carlo']
+const QUICK = ['help', 'whoami', 'projects', 'achievements', 'play', 'debug', 'hire carlo']
 
 /* ---------- component ---------- */
 
-export default function Terminal({ ready = true }) {
+export default function Terminal({ ready = true, className = '', logClassName = 'h-52 sm:h-56' }) {
   const reduceMotion = useReducedMotion()
   const bugHunt = useBugHunt()
+  const { unlock, count: achievementCount, total: achievementTotal } = useAchievements()
+  const commandCount = useRef(0)
   const [lines, setLines] = useState([])
   const [value, setValue] = useState('')
   const [busy, setBusy] = useState(true)
@@ -227,7 +234,7 @@ export default function Terminal({ ready = true }) {
       case 'goto':
       case 'cd': {
         const target = SECTIONS[arg.replace(/^[#/.~]+/, '')]
-        if (!target) return [ln(`${cmd}: unknown section '${arg}'. Try: about, skills, projects, qa, journey, contact`, 'err')]
+        if (!target) return [ln(`${cmd}: unknown section '${arg}'. Try: about, skills, projects, qa, playground, journey, contact`, 'err')]
         scrollToSection(target)
         return [ln(`→ ${target}`, 'ok')]
       }
@@ -255,10 +262,15 @@ export default function Terminal({ ready = true }) {
         return [ln('Toggled debug mode. (Psst: the Konami code works too.)', 'ok')]
       case 'hire':
         if (arg === 'carlo' || arg === 'me') {
+          unlock('good-taste')
           timers.current.push(setTimeout(() => scrollToSection('contact'), 700))
           return [ln('✓ Excellent decision.', 'ok'), ln('Taking you to the contact form…', 'dim')]
         }
         return [ln("hire: who? Try 'hire carlo'.", 'err')]
+      case 'achievements':
+      case 'trophies':
+        emit(EVENTS.openAchievements)
+        return [ln([['Trophy case: ', 'accent'], [`${achievementCount}/${achievementTotal} unlocked`, 'fg']])]
       case 'sudo':
         return [ln('Permission denied. Nice try, though. This incident will be reported to QA.', 'err')]
       case 'date':
@@ -272,7 +284,16 @@ export default function Terminal({ ready = true }) {
     }
   }
 
+  // If someone starts typing while the boot animation is still printing, skip the rest of it
+  const skipAnimation = () => {
+    if (!busy) return
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    setBusy(false)
+  }
+
   const run = (raw) => {
+    skipAnimation()
     const input = raw.trim()
     if (input.toLowerCase() === 'clear') {
       setLines([])
@@ -282,6 +303,8 @@ export default function Terminal({ ready = true }) {
     if (input) {
       history.current = [input, ...history.current].slice(0, 50)
       push(execute(input))
+      commandCount.current += 1
+      if (commandCount.current >= 5) unlock('root')
     }
     historyIndex.current = -1
   }
@@ -289,7 +312,6 @@ export default function Terminal({ ready = true }) {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault()
-      if (busy) return
       run(value)
       setValue('')
     } else if (e.key === 'ArrowUp') {
@@ -323,7 +345,9 @@ export default function Terminal({ ready = true }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0d10]/95 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)] backdrop-blur-md">
+    <div
+      className={`flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10]/95 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)] backdrop-blur-md ${className}`}
+    >
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#ff5f57]/70" />
         <span className="size-2.5 rounded-full bg-[#febc2e]/70" />
@@ -336,8 +360,8 @@ export default function Terminal({ ready = true }) {
       </div>
 
       {/* Clicking anywhere in the body focuses the input (keyboard users tab to it directly) */}
-      <div onClick={focusInput} className="cursor-text px-4 pt-3.5 pb-3 font-mono text-[11.5px] leading-[1.75] sm:text-xs">
-        <div ref={bodyRef} data-lenis-prevent role="log" aria-live="polite" aria-label="Terminal output" className="scrollbar-none h-52 overflow-y-auto sm:h-56">
+      <div onClick={focusInput} className="flex-1 cursor-text px-4 pt-3.5 pb-3 font-mono text-[11.5px] leading-[1.75] sm:text-xs">
+        <div ref={bodyRef} data-lenis-prevent role="log" aria-live="polite" aria-label="Terminal output" className={`scrollbar-none overflow-y-auto ${logClassName}`}>
           {lines.map((line) => (
             <div key={line.id} className="break-words whitespace-pre-wrap">
               {line.parts.map(([text, tone], i) => (
@@ -375,7 +399,6 @@ export default function Terminal({ ready = true }) {
           <button
             key={cmd}
             type="button"
-            disabled={busy}
             onClick={() => run(cmd)}
             className="shrink-0 rounded-md border border-line bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg disabled:opacity-40"
           >

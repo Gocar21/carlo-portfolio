@@ -179,7 +179,7 @@ export default function Contact() {
       <Container className="relative">
         <SectionHeading
           id="contact-title"
-          index="06"
+          index="07"
           label="contact"
           title="Let's Build Something Together."
           description="Have a project idea, collaboration opportunity, or just want to talk about technology? Feel free to reach out."

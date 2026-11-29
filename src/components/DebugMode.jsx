@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bug, X } from 'lucide-react'
-import { EVENTS } from '../lib/events'
+import { EVENTS, emit } from '../lib/events'
+import { useAchievements } from '../context/AchievementsContext'
 import { useWindowEvent } from '../hooks/useWindowEvent'
 
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
@@ -23,6 +24,12 @@ export default function DebugMode() {
   const [target, setTarget] = useState(null) // { label, rect }
   const [stats, setStats] = useState({ fps: 0, elements: 0, vw: 0, vh: 0 })
   const progress = useRef(0)
+  const { unlock } = useAchievements()
+
+  useEffect(() => {
+    emit(EVENTS.debugChanged, on)
+    if (on) unlock('inspector')
+  }, [on, unlock])
 
   useWindowEvent(EVENTS.toggleDebug, () => setOn((v) => !v))
 
