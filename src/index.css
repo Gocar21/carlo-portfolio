@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Registered custom properties, so colors and angles can animate smoothly */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --aurora-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4d8dff;
+}
+@property --aurora-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c5cff;
+}
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 @theme {
   --color-ink: #0a0a0a;
   --color-surface: #111113;
@@ -242,6 +264,216 @@ html.lenis body {
   background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%);
   transform: translateX(-120%);
   animation: toast-shine 1.4s 0.25s ease-out forwards;
+}
+
+/* ---------- Global polish ---------- */
+
+/* Slim, on-brand scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) #0a0a0a;
+}
+
+/* Section-tinted ambient light (components/AmbientBackground.jsx) */
+.aurora {
+  transition:
+    --aurora-a 1.6s ease,
+    --aurora-b 1.6s ease;
+}
+.aurora-blob {
+  position: absolute;
+  width: 75vmax;
+  height: 75vmax;
+  border-radius: 9999px;
+}
+.aurora-blob-a {
+  top: -38vmax;
+  left: -30vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--aurora-a) 15%, transparent), transparent 62%);
+  animation: aurora-drift-a 26s ease-in-out infinite alternate;
+}
+.aurora-blob-b {
+  right: -34vmax;
+  bottom: -40vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--aurora-b) 12%, transparent), transparent 62%);
+  animation: aurora-drift-b 32s ease-in-out infinite alternate;
+}
+
+/* Animated light that travels around a card's border */
+.border-beam {
+  position: relative;
+}
+.border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0 70%,
+    rgb(77 141 255 / 0.95) 80%,
+    rgb(248 113 113 / 0.85) 86%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-beam 7s linear infinite;
+}
+
+/* Buttons: fill that grows from where the cursor entered + rolling label */
+.btn-fill {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 50%);
+  z-index: 0;
+  width: 260%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover > .btn-fill,
+.group:focus-visible > .btn-fill {
+  transform: translate(-50%, -50%) scale(1);
+}
+.roll {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  overflow: hidden;
+}
+.roll > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.roll > span + span {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  transform: translateY(110%);
+}
+.group:hover .roll > span:first-child {
+  transform: translateY(-110%);
+}
+.group:hover .roll > span + span {
+  transform: translateY(0);
+}
+
+/* Logo monogram flips over on hover */
+.logo-flip {
+  perspective: 400px;
+}
+.logo-flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .logo-flip-inner {
+  transform: rotateY(180deg);
+}
+.logo-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.logo-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Sound toggle equalizer */
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+/* "I BUILD" glitches every few seconds */
+.glitch {
+  animation: glitch 6s steps(1) infinite;
+}
+
+/* Failed test row shake */
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes aurora-drift-a {
+  to {
+    transform: translate(12vw, 10vh) scale(1.1);
+  }
+}
+@keyframes aurora-drift-b {
+  to {
+    transform: translate(-10vw, -8vh) scale(1.08);
+  }
+}
+@keyframes border-beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes glitch {
+  0%,
+  90%,
+  100% {
+    transform: none;
+    text-shadow: none;
+    clip-path: none;
+  }
+  91% {
+    transform: translate(-4px, 1px) skewX(-8deg);
+    text-shadow:
+      4px 0 #f87171,
+      -4px 0 #4d8dff;
+  }
+  92% {
+    transform: translate(4px, -1px);
+    text-shadow:
+      -3px 0 #f87171,
+      3px 0 #4d8dff;
+    clip-path: inset(12% 0 52% 0);
+  }
+  93% {
+    transform: translate(-2px, 0);
+    text-shadow:
+      2px 0 #4d8dff,
+      -2px 0 #f87171;
+    clip-path: inset(58% 0 6% 0);
+  }
+  94% {
+    transform: none;
+    text-shadow: none;
+    clip-path: none;
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
 }
 
 @keyframes badge-scan {

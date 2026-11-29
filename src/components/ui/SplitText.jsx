@@ -9,9 +9,19 @@ const wordVariants = {
 /**
  * Reveals text word by word, each word sliding up out of a mask.
  * By default it follows its parent's "hidden"/"show" variants; pass
- * `standalone` to trigger on scroll by itself. Screen readers get the plain text.
+ * `standalone` to trigger on scroll by itself. With `letters`, each letter
+ * gets its own [data-prox] span (used by the hero's cursor-proximity effect).
+ * Screen readers get the plain text.
  */
-export default function SplitText({ text, className = '', wordClassName = '', stagger = 0.06, delay = 0, standalone = false }) {
+export default function SplitText({
+  text,
+  className = '',
+  wordClassName = '',
+  stagger = 0.06,
+  delay = 0,
+  standalone = false,
+  letters = false,
+}) {
   const words = text.split(' ')
   const container = { hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay } } }
   const trigger = standalone
@@ -26,7 +36,13 @@ export default function SplitText({ text, className = '', wordClassName = '', st
           <span key={i}>
             <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top">
               <motion.span className={`inline-block ${wordClassName}`} variants={wordVariants}>
-                {word}
+                {letters
+                  ? word.split('').map((ch, j) => (
+                      <span key={j} data-prox="">
+                        {ch}
+                      </span>
+                    ))
+                  : word}
               </motion.span>
             </span>
             {i < words.length - 1 && ' '}

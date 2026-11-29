@@ -1,106 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { ArrowDown, Bug, Check, LoaderCircle } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowDown, Bug } from 'lucide-react'
 import Container from './ui/Container'
 import Reveal from './ui/Reveal'
-
-const testCases = [
-  'Finding and identifying software bugs',
-  'Testing application functionality',
-  'Evaluating user experience',
-  'Debugging and troubleshooting',
-  'Exploring automation testing',
-  'Participating in beta testing and game testing',
-]
-
-/** Decorative test runner: cases "pass" one by one once scrolled into view. */
-function TestRunner() {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '0px 0px -20% 0px' })
-  const reduceMotion = useReducedMotion()
-  const [passed, setPassed] = useState(0)
-
-  useEffect(() => {
-    if (!inView) return
-    if (reduceMotion) {
-      setPassed(testCases.length)
-      return
-    }
-    let n = 0
-    const timer = setInterval(() => {
-      n += 1
-      setPassed(n)
-      if (n >= testCases.length) clearInterval(timer)
-    }, 420)
-    return () => clearInterval(timer)
-  }, [inView, reduceMotion])
-
-  const done = passed >= testCases.length
-
-  return (
-    <div ref={ref} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
-        <div className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-white/10" />
-          <span className="size-2.5 rounded-full bg-white/10" />
-          <span className="size-2.5 rounded-full bg-white/10" />
-          <span className="ml-2 font-mono text-[11px] text-dim">qa-interests.test.js</span>
-        </div>
-        <span className="font-mono text-[11px] text-dim">suite</span>
-      </div>
-
-      <ol className="divide-y divide-line">
-        {testCases.map((name, i) => {
-          const isPassed = i < passed
-          const isRunning = i === passed && inView && !done
-          return (
-            <li key={name} className="flex items-center gap-4 px-5 py-3.5 sm:py-4">
-              <span
-                className={`grid size-6 shrink-0 place-items-center rounded-md border transition-colors duration-300 ${
-                  isPassed ? 'border-ok/30 bg-ok/10 text-ok' : 'border-line text-dim'
-                }`}
-              >
-                {isPassed ? (
-                  <Check className="size-3.5" aria-hidden="true" />
-                ) : isRunning ? (
-                  <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <span className="size-1 rounded-full bg-current" />
-                )}
-              </span>
-              <span className="hidden w-11 shrink-0 font-mono text-[11px] text-dim sm:inline">
-                TC-{String(i + 1).padStart(2, '0')}
-              </span>
-              <span className={`flex-1 text-sm transition-colors sm:text-[15px] ${isPassed ? 'text-fg' : 'text-muted'}`}>
-                {name}
-              </span>
-              <span
-                className={`font-mono text-[11px] transition-opacity duration-300 ${
-                  isPassed ? 'text-ok opacity-100' : 'opacity-0'
-                }`}
-              >
-                PASS
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-black/30 px-5 py-3.5 font-mono text-xs">
-        <span className="text-muted">
-          <span className="text-ok">{passed} passed</span>, <span className="text-bug/80">0 failed</span>
-        </span>
-        <motion.span
-          className="text-dim"
-          animate={{ opacity: done ? 1 : 0.4 }}
-          transition={{ duration: 0.4 }}
-        >
-          {done ? 'ready for beta ✓' : 'running…'}
-        </motion.span>
-      </div>
-    </div>
-  )
-}
+import ScrambleText from './ui/ScrambleText'
+import TestRunner from './TestRunner'
 
 /** Points testers-at-heart to the Playground section. */
 function PlaygroundLink() {
@@ -138,8 +41,10 @@ export default function TestingInterest() {
       <Container className="relative grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
         <div>
           <Reveal>
-            <p className="mb-4 font-mono text-xs tracking-wide text-bug/90">
-              <span className="text-dim">{'// 04'}</span> <span aria-hidden="true">—</span> quality assurance
+            <p className="mb-5 flex items-center gap-3 font-mono text-xs tracking-wide text-bug/90">
+              <span className="text-dim">{'// 04'}</span>
+              <span aria-hidden="true" className="h-px w-8 bg-bug/50" />
+              <ScrambleText text="quality assurance" duration={800} />
             </p>
             <h2
               id="testing-title"
@@ -169,6 +74,18 @@ export default function TestingInterest() {
               <p className="font-display text-xl leading-snug font-medium text-fg sm:text-2xl">
                 “Great software isn't just built. It's tested, improved, and refined.”
               </p>
+              <svg viewBox="0 0 240 14" className="mt-3 h-3.5 w-56 text-accent" fill="none" aria-hidden="true">
+                <motion.path
+                  d="M2 9 C 40 3, 80 3, 118 7 S 190 12, 238 4"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
             </blockquote>
           </Reveal>
 

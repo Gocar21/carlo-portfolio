@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X, ArrowUpRight, Search } from 'lucide-react'
+import { Menu, X, ArrowUp, ArrowUpRight, Search } from 'lucide-react'
 import { EVENTS, emit } from '../lib/events'
 import { isMac } from './CommandPalette'
 import Container from './ui/Container'
@@ -10,6 +10,8 @@ import { navItems } from '../data/navigation'
 import { profile } from '../data/profile'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { useScramble } from '../hooks/useScramble'
+import { useSoundOn } from '../hooks/useSound'
+import { setSound } from '../lib/sound'
 
 const sectionIds = navItems.map((item) => item.id)
 
@@ -45,6 +47,31 @@ function NavLink({ item, isActive }) {
   )
 }
 
+/** Speaker toggle: animated equalizer bars while sound is on. */
+function SoundToggle() {
+  const on = useSoundOn()
+  return (
+    <button
+      type="button"
+      onClick={() => setSound(!on)}
+      aria-pressed={on}
+      aria-label={on ? 'Turn sound effects off' : 'Turn sound effects on'}
+      title={on ? 'Sound: on' : 'Sound: off'}
+      className="grid size-10 place-items-center rounded-lg border border-line bg-white/[0.03] text-muted transition-colors hover:bg-white/[0.07] hover:text-fg md:hidden lg:grid lg:size-9"
+    >
+      <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className={`w-[2px] rounded-full ${on ? 'eq-bar bg-accent' : 'bg-current'}`}
+            style={on ? { height: '100%', animationDelay: `${i * 0.15}s` } : { height: `${[35, 60, 45, 25][i]}%` }}
+          />
+        ))}
+      </span>
+    </button>
+  )
+}
+
 export default function Navbar() {
   const active = useActiveSection(sectionIds)
   const [open, setOpen] = useState(false)
@@ -53,13 +80,25 @@ export default function Navbar() {
 
   // Solid background once scrolled; tuck the header away while scrolling down, bring it back on scroll up.
   useEffect(() => {
+    // Measure distance travelled since the scroll direction last changed. Smooth scrolling
+    // moves only a few pixels per frame, so per-frame deltas alone aren't reliable.
     let lastY = window.scrollY
+    let anchorY = lastY
+    let direction = 0
     const onScroll = () => {
       const y = window.scrollY
-      const delta = y - lastY
+      const step = y - lastY
+      if (step !== 0) {
+        const next = step > 0 ? 1 : -1
+        if (next !== direction) {
+          direction = next
+          anchorY = lastY
+        }
+      }
       setScrolled(y > 12)
-      if (y < 320 || delta < -6) setHidden(false)
-      else if (delta > 6) setHidden(true)
+      if (y < 320) setHidden(false)
+      else if (direction === -1 && anchorY - y > 10) setHidden(false)
+      else if (direction === 1 && y - anchorY > 10) setHidden(true)
       lastY = y
     }
     onScroll()
@@ -83,16 +122,26 @@ export default function Navbar() {
     }
   }, [open])
 
-  const solid = scrolled || open
+  const floating = scrolled && !open
 
   return (
     <>
       <header
         onFocusCapture={() => setHidden(false)}
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          solid ? 'border-line bg-ink/75 backdrop-blur-xl' : 'border-transparent bg-transparent'
-        } ${hidden && !open ? '-translate-y-full' : 'translate-y-0'}`}
+        className={`fixed inset-x-0 top-0 z-50 px-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3 ${
+          hidden && !open ? '-translate-y-[120%]' : 'translate-y-0'
+        }`}
       >
+        {/* At the top it's a full-width transparent bar; once you scroll it detaches into a floating glass panel */}
+        <div
+          className={`mx-auto border transition-[max-width,margin,border-radius,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            floating
+              ? 'mt-2 max-w-[74rem] rounded-2xl border-white/10 bg-ink/70 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:mt-3'
+              : open
+                ? 'mt-0 max-w-full rounded-none border-transparent border-b-line bg-ink/95'
+                : 'mt-0 max-w-full rounded-none border-transparent bg-transparent'
+          }`}
+        >
         <Container className="flex h-16 items-center justify-between gap-6">
           <a
             href="#home"
@@ -100,8 +149,15 @@ export default function Navbar() {
             className="group flex items-center gap-3 rounded-md"
             aria-label={`${profile.name}, back to top`}
           >
-            <span className="grid size-9 place-items-center rounded-lg border border-line bg-white/[0.03] font-display text-sm font-bold tracking-tight text-fg transition-colors group-hover:border-accent/60">
-              {profile.initials}
+            <span className="logo-flip size-9">
+              <span className="logo-flip-inner relative grid size-full">
+                <span className="logo-face absolute inset-0 grid place-items-center rounded-lg border border-line bg-white/[0.03] font-display text-sm font-bold tracking-tight text-fg">
+                  {profile.initials}
+                </span>
+                <span className="logo-face logo-face-back absolute inset-0 grid place-items-center rounded-lg bg-accent text-white">
+                  <ArrowUp className="size-4" aria-hidden="true" />
+                </span>
+              </span>
             </span>
             <span className="hidden font-mono text-xs text-dim lg:inline">carlo.dev</span>
           </a>
@@ -115,6 +171,7 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <SoundToggle />
             <button
               type="button"
               onClick={() => emit(EVENTS.openPalette)}
@@ -147,6 +204,7 @@ export default function Navbar() {
             </button>
           </div>
         </Container>
+        </div>
       </header>
 
       <AnimatePresence>

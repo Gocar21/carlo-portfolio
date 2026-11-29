@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { skillGroups } from '../data/skills'
 import { projects } from '../data/projects'
 import { journey } from '../data/journey'
@@ -79,6 +79,8 @@ function categoryLabelProps(g) {
 export default function SkillMap() {
   const layout = useMemo(buildLayout, [])
   const [active, setActive] = useState(null) // { group, skill? }
+  const reduce = useReducedMotion()
+  const litGroup = active ? layout.find((g) => g.id === active.group) : null
 
   const activeGroup = active?.group
   const activeSkill = active?.skill
@@ -146,6 +148,28 @@ export default function SkillMap() {
             })}
           </g>
         ))}
+
+        {/* Data packets travelling from the center out to each category (and to its skills on hover) */}
+        {!reduce && (
+          <g aria-hidden="true">
+            {layout.map((g, gi) => {
+              const dur = `${2.4 + gi * 0.35}s`
+              const begin = `${gi * 0.45}s`
+              return (
+                <circle key={`packet-${g.id}`} r="2.6" fill="#4d8dff" opacity="0">
+                  <animateMotion dur={dur} begin={begin} repeatCount="indefinite" path={`M${CX},${CY} L${g.x},${g.y}`} />
+                  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur={dur} begin={begin} repeatCount="indefinite" />
+                </circle>
+              )
+            })}
+            {litGroup?.skills.map((sk, si) => (
+              <circle key={`packet-${litGroup.id}-${sk.name}`} r="2" fill="#9cc0ff" opacity="0">
+                <animateMotion dur="1.1s" begin={`${si * 0.12}s`} repeatCount="indefinite" path={`M${litGroup.x},${litGroup.y} L${sk.x},${sk.y}`} />
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="1.1s" begin={`${si * 0.12}s`} repeatCount="indefinite" />
+              </circle>
+            ))}
+          </g>
+        )}
 
         {/* Center */}
         <circle cx={CX} cy={CY} r="70" fill="url(#center-glow)" />

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import ProjectCover from './ProjectCover'
@@ -10,9 +10,16 @@ import { projects } from '../../data/projects'
  * Desktop "work index": large editorial rows. Hovering a row shows a floating
  * preview of the project that follows the cursor.
  */
-export default function ProjectIndex({ items, onOpen }) {
+export default function ProjectIndex({ items, onOpen, onHoverChange }) {
   const listRef = useRef(null)
   const [hovered, setHovered] = useState(null)
+  const hoveredProject = items.find((p) => p.id === hovered) ?? null
+
+  // Let the section glow in the hovered project's color
+  useEffect(() => {
+    onHoverChange?.(hoveredProject)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hovered])
   const spring = { stiffness: 260, damping: 28, mass: 0.6 }
   const x = useSpring(0, spring)
   const y = useSpring(0, spring)
@@ -81,8 +88,9 @@ export default function ProjectIndex({ items, onOpen }) {
                   </div>
                   <span
                     className={`grid size-14 place-items-center rounded-full border transition-all duration-500 ${
-                      isHovered ? 'rotate-45 border-accent bg-accent text-white' : 'border-line text-muted'
+                      isHovered ? 'rotate-45 text-ink' : 'border-line text-muted'
                     }`}
+                    style={isHovered ? { backgroundColor: p.accent, borderColor: p.accent } : undefined}
                   >
                     <ArrowUpRight className="size-5" />
                   </span>
@@ -101,8 +109,13 @@ export default function ProjectIndex({ items, onOpen }) {
       {/* Floating preview that follows the cursor */}
       <motion.div aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-20" style={{ x, y }}>
         <motion.div
-          className="w-[22rem] overflow-hidden rounded-xl border border-white/10 bg-surface shadow-[0_40px_80px_-20px_rgb(0_0_0/0.9)]"
-          style={{ x: '-50%', y: '-50%' }}
+          className="w-[22rem] overflow-hidden rounded-xl border bg-surface transition-[border-color,box-shadow] duration-500"
+          style={{
+            x: '-50%',
+            y: '-50%',
+            borderColor: hoveredProject ? `${hoveredProject.accent}66` : 'rgb(255 255 255 / 0.1)',
+            boxShadow: `0 40px 80px -20px rgb(0 0 0 / 0.9), 0 0 60px -10px ${hoveredProject ? `${hoveredProject.accent}55` : 'transparent'}`,
+          }}
           initial={false}
           animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.6, rotate: hovered ? -3 : -10 }}
           transition={{ type: 'spring', stiffness: 260, damping: 24 }}

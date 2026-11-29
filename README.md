@@ -64,6 +64,18 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | **Interactive terminal** | Playground | Commands live in `components/Terminal.jsx` (`execute` switch). Typing skips the boot animation. Content comes from `src/data/`. |
 | **Horizontal learning journey** | Experience (desktop) | `components/Journey.jsx`. Vertical timeline on phones/tablets and for reduced motion. |
 | Decoding labels, scroll-speed marquee, interactive footer letters | Headings, nav hover, below hero, footer | `hooks/useScramble.js`, `ui/ScrambleText.jsx`, `Marquee.jsx`, `Footer.jsx`. |
+| **Ambient section colors + cursor light** | Whole page | `components/AmbientBackground.jsx` (`SECTION_COLORS`). |
+| **Sound effects** (opt-in) | Speaker button in the header | `lib/sound.js` (synthesized, no audio files), `components/SoundEffects.jsx`. Off by default; the choice is remembered. |
+| **Section rail + back-to-top progress ring** | Right edge on wide screens | `components/SectionRail.jsx`. |
+| **Button fill + rolling label, floating glass header, flipping logo** | Buttons, header | `ui/Button.jsx`, `Navbar.jsx`, styles in `index.css`. |
+| **Intro boot log + curtain panels** | Intro | `components/Preloader.jsx` (`BOOT_LOG`, `PANELS`). |
+| **Cursor-proximity letters + hero parallax** | Hero heading | `hooks/useProximityWeight.js` (uses the variable Space Grotesk font). |
+| **Self-typing code card** | About | `components/CodeCard.jsx`. |
+| **Data packets on the skill map** | Skills | `components/SkillMap.jsx`. |
+| **Project color glow + phone card deck** | Projects | `accent` per project in `data/projects.js`; stacking in `components/Projects.jsx`. |
+| **Glitching "I BUILD", flaky-test story, drawn underline** | Build/Break, QA | `index.css` (`.glitch`), `components/TestRunner.jsx`. |
+| **Border beams** | Playground tiles, contact form | Add the `border-beam` class (plus a rounded corner class) to any element. |
+| **Dotted globe, floating labels, paper plane** | Contact | `components/ContactGlobe.jsx`, `Contact.jsx`. |
 | Small easter eggs | Browser tab & DevTools console | "Come back!" tab title when you switch tabs; a hello for developers in the console (`achievements/AchievementWatchers.jsx`). |
 | **Bug Hunt game** | 6 hidden bugs + tracker (bottom-right) | Bug list in `context/BugHuntContext.jsx` (`BUGS`). Place one with `<HiddenBug id="..." />`. Progress is saved in the visitor's browser. |
 | **Command palette** | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> or the search button | Items in `components/CommandPalette.jsx`. |

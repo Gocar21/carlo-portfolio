@@ -7,6 +7,7 @@ import { useBugHunt } from '../context/BugHuntContext'
 import { useAchievements } from '../context/AchievementsContext'
 import { EVENTS, emit, scrollToSection } from '../lib/events'
 import { useWindowEvent } from '../hooks/useWindowEvent'
+import { sfx } from '../lib/sound'
 
 /* ---------- output helpers ---------- */
 
@@ -280,6 +281,7 @@ export default function Terminal({ ready = true, className = '', logClassName = 
       case 'exit':
         return [ln("There's no exit, but you can always scroll down.", 'dim')]
       default:
+        sfx.error()
         return [ln(`command not found: ${cmdRaw}. Type 'help' for a list.`, 'err')]
     }
   }
@@ -310,6 +312,7 @@ export default function Terminal({ ready = true, className = '', logClassName = 
   }
 
   const handleKeyDown = (e) => {
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) sfx.key()
     if (e.key === 'Enter') {
       e.preventDefault()
       run(value)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bug } from 'lucide-react'
 import { useBugHunt } from '../../context/BugHuntContext'
+import { sfx } from '../../lib/sound'
 
 /** A small, easy-to-miss bug. Clicking it "squashes" it for the Bug Hunt game. */
 export default function HiddenBug({ id, className = '' }) {
@@ -24,6 +25,7 @@ export default function HiddenBug({ id, className = '' }) {
             type="button"
             onClick={() => {
               squash(id)
+              sfx.pop()
               setJustSquashed(true)
             }}
             aria-label="A bug is hiding here. Squash it!"

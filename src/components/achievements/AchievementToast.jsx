@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAchievements } from '../../context/AchievementsContext'
+import { sfx } from '../../lib/sound'
 
 /** Game-style "Achievement unlocked" pop-up. One at a time; click to open the trophy case. */
 export default function AchievementToast() {
@@ -12,6 +13,10 @@ export default function AchievementToast() {
     const timer = setTimeout(dismiss, 4200)
     return () => clearTimeout(timer)
   }, [current, paused, dismiss])
+
+  useEffect(() => {
+    if (current) sfx.chime()
+  }, [current])
 
   const Icon = current?.icon
 

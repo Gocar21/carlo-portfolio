@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, ArrowRight, MapPin } from 'lucide-react'
 import Container from './ui/Container'
 import Button from './ui/Button'
@@ -11,6 +12,7 @@ import { profile } from '../data/profile'
 import { useTypewriter } from '../hooks/useTypewriter'
 import { useClock } from '../hooks/useClock'
 import { useIntro } from '../context/IntroContext'
+import { useProximityWeight } from '../hooks/useProximityWeight'
 
 const SUBTITLE = 'Building, Testing, and Exploring Digital Experiences.'
 const EASE = [0.22, 1, 0.36, 1]
@@ -27,9 +29,22 @@ export default function Hero() {
   const time = useClock(profile.timeZone)
   const { output, done } = useTypewriter(SUBTITLE, { delay: 1100, enabled: introDone })
   const state = introDone ? 'show' : 'hidden'
+  const sectionRef = useRef(null)
+  const titleRef = useRef(null)
+  const reduce = useReducedMotion()
+
+  // Letters thin out as the cursor gets close (variable font weight)
+  useProximityWeight(titleRef)
+
+  // Scroll parallax: text drifts up and fades faster than the badge
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
+  const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -160])
+  const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduce ? 1 : 0])
+  const badgeY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70])
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       aria-labelledby="hero-title"
       className="relative flex min-h-[100svh] flex-col overflow-hidden pt-24 pb-8 md:pt-28"
@@ -73,17 +88,20 @@ export default function Hero() {
         <div className="grid flex-1 grid-cols-1 items-center gap-14 py-12 md:py-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
           <motion.div
             className="min-w-0"
+            style={{ y: textY, opacity: textOpacity }}
             initial="hidden"
             animate={state}
             variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
           >
             <h1
+              ref={titleRef}
               id="hero-title"
               className="font-display text-[3.75rem] leading-[0.9] font-semibold tracking-[-0.05em] text-fg sm:text-8xl lg:text-[7rem] xl:text-[8rem]"
             >
-              <SplitText text="Hi, I'm" className="block" />{' '}
+              <SplitText text="Hi, I'm" className="block" letters />{' '}
               <SplitText
                 text="Carlo."
+                letters
                 className="block"
                 wordClassName="bg-gradient-to-r from-white via-white to-accent bg-clip-text pr-[0.06em] text-transparent"
               />
@@ -124,9 +142,9 @@ export default function Hero() {
             </motion.div>
           </motion.div>
 
-          <div className="relative min-w-0 lg:self-stretch">
+          <motion.div className="relative min-w-0 lg:self-stretch" style={{ y: badgeY }}>
             <IdBadge ready={introDone} />
-          </div>
+          </motion.div>
         </div>
 
         {/* Bottom row */}

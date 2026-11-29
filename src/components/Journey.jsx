@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
@@ -71,6 +71,12 @@ function HorizontalJourney() {
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
   const x = useTransform(scrollYProgress, (v) => -v * distance)
+  // Cards lean into the direction of travel while you scroll, then settle
+  const { scrollY } = useScroll()
+  const velocity = useSpring(useVelocity(scrollY), { damping: 40, stiffness: 300 })
+  const skewX = useTransform(velocity, [-3000, 0, 3000], [5, 0, -5])
+  // Big stage numbers drift a little against the cards for depth
+  const numberX = useTransform(scrollYProgress, [0, 1], [24, -24])
   const fill = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 })
   const stage = useTransform(scrollYProgress, (v) => pad(Math.min(journey.length, Math.floor(v * journey.length) + 1)))
 
@@ -92,7 +98,7 @@ function HorizontalJourney() {
 
         <motion.ol
           ref={trackRef}
-          style={{ x, paddingLeft: padLeft }}
+          style={{ x, skewX, paddingLeft: padLeft }}
           className="relative mt-8 flex w-max gap-6 pr-[24vw]"
         >
           {/* Rail with a fill that tracks progress */}
@@ -120,12 +126,13 @@ function HorizontalJourney() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <StageMeta step={step} i={i} />
-                  <span
+                  <motion.span
                     aria-hidden="true"
+                    style={{ x: numberX }}
                     className="text-stroke-dim font-display text-6xl leading-none font-bold text-transparent transition-colors duration-500 group-hover:text-white/10"
                   >
                     {pad(i + 1)}
-                  </span>
+                  </motion.span>
                 </div>
                 <h3 className="mt-auto font-display text-2xl font-semibold tracking-tight text-fg">{step.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-muted">{step.description}</p>

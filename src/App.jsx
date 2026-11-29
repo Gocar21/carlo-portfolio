@@ -24,6 +24,9 @@ import DebugMode from './components/DebugMode'
 import AchievementToast from './components/achievements/AchievementToast'
 import TrophyCase from './components/achievements/TrophyCase'
 import AchievementWatchers from './components/achievements/AchievementWatchers'
+import AmbientBackground from './components/AmbientBackground'
+import SectionRail from './components/SectionRail'
+import SoundEffects from './components/SoundEffects'
 
 export default function App() {
   return (
@@ -38,9 +41,11 @@ export default function App() {
             >
               Skip to content
             </a>
+            <AmbientBackground />
             <Preloader />
             <ScrollProgress />
             <Navbar />
+            <SectionRail />
             <main id="main">
               <Hero />
               <Marquee />
@@ -63,6 +68,7 @@ export default function App() {
             <TrophyCase />
             <AchievementToast />
             <AchievementWatchers />
+            <SoundEffects />
             <Cursor />
             {/* Film grain texture */}
             <div aria-hidden="true" className="grain pointer-events-none fixed inset-0 z-[150] opacity-[0.045]" />

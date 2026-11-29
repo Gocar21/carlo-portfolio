@@ -7,7 +7,9 @@ import Reveal from './ui/Reveal'
 import Button from './ui/Button'
 import Magnetic from './ui/Magnetic'
 import SocialIcon, { prettyUrl } from './ui/SocialIcon'
-import { contact, socials } from '../data/profile'
+import { contact, profile, socials } from '../data/profile'
+import { useClock } from '../hooks/useClock'
+import ContactGlobe from './ContactGlobe'
 
 /**
  * Form delivery:
@@ -77,28 +79,42 @@ function ChannelLink({ channel }) {
   )
 }
 
+/** Input with a label that sits inside the box and floats up when you focus or type. */
 function Field({ id, label, error, as = 'input', ...props }) {
   const Tag = as
-  const describedBy = error ? `${id}-error` : undefined
+  const describedBy = error ? id + '-error' : undefined
+  const isArea = as === 'textarea'
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-fg/90">
-        {label}
-      </label>
-      <Tag
-        id={id}
-        name={id}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={describedBy}
-        className={`w-full rounded-lg border bg-ink/60 px-4 text-[15px] text-fg transition-[border-color,box-shadow] outline-none placeholder:text-dim focus:ring-4 ${
-          as === 'textarea' ? 'min-h-36 resize-y py-3' : 'h-12'
-        } ${
-          error
-            ? 'border-bug/60 focus:border-bug focus:ring-bug/15'
-            : 'border-line hover:border-white/15 focus:border-accent/70 focus:ring-accent/15'
-        }`}
-        {...props}
-      />
+      <div className="relative">
+        <Tag
+          id={id}
+          name={id}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          className={[
+            'peer w-full rounded-lg border bg-ink/60 px-4 text-[15px] text-fg transition-[border-color,box-shadow] outline-none focus:ring-4',
+            isArea ? 'min-h-36 resize-y pt-7 pb-3' : 'h-14 pt-5',
+            error
+              ? 'border-bug/60 focus:border-bug focus:ring-bug/15'
+              : 'border-line hover:border-white/15 focus:border-accent/70 focus:ring-accent/15',
+          ].join(' ')}
+          {...props}
+          placeholder=" "
+        />
+        <label
+          htmlFor={id}
+          className={[
+            'pointer-events-none absolute left-4 text-[15px] text-dim transition-all duration-200',
+            isArea ? 'top-4' : 'top-1/2 -translate-y-1/2',
+            'peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:tracking-wide',
+            'peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:tracking-wide',
+            error ? 'peer-focus:text-bug' : 'peer-focus:text-accent',
+          ].join(' ')}
+        >
+          {label}
+        </label>
+      </div>
       {error && (
         <p id={describedBy} className="mt-1.5 text-xs text-bug">
           {error}
@@ -119,6 +135,8 @@ export default function Contact() {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState(null) // { type, message }
   const sending = status?.type === 'sending'
+  const [planes, setPlanes] = useState(0) // a paper plane flies off on each successful send
+  const time = useClock(profile.timeZone)
 
   const update = (e) => {
     const { name, value } = e.target
@@ -144,6 +162,7 @@ export default function Contact() {
         const body = `${values.message}\n\n${values.name} (${values.email})`
         window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`
         setStatus({ type: 'success', message: 'Your email app should open with the message ready to send.' })
+        setPlanes((n) => n + 1)
       } else {
         setStatus({
           type: 'info',
@@ -163,6 +182,7 @@ export default function Contact() {
       if (!res.ok) throw new Error(`Request failed: ${res.status}`)
       setValues(EMPTY)
       setStatus({ type: 'success', message: "Thanks! Your message has been sent. I'll get back to you soon." })
+      setPlanes((n) => n + 1)
     } catch {
       setStatus({ type: 'error', message: 'Something went wrong while sending. Please try again in a moment.' })
     }
@@ -186,7 +206,16 @@ export default function Contact() {
         />
 
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <Reveal>
+          <Reveal className="min-w-0">
+            <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-surface/40">
+              <div className="relative aspect-square max-h-[21rem] w-full">
+                <ContactGlobe />
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3.5 font-mono text-[11px]">
+                <span className="text-muted">Based in {profile.location}</span>
+                <span className="text-dim tabular-nums">{time} · GMT+8</span>
+              </div>
+            </div>
             <h3 className="mb-4 font-mono text-xs tracking-wide text-dim uppercase">Find me online</h3>
             <ul className="space-y-3">
               {channels.map((channel) => (
@@ -201,18 +230,18 @@ export default function Contact() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-2xl border border-line bg-surface/60 p-6 backdrop-blur-sm sm:p-8"
+              className="border-beam relative rounded-2xl border border-line bg-surface/60 p-6 backdrop-blur-sm sm:p-8"
               aria-describedby={status?.message ? 'form-status' : undefined}
             >
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field id="name" label="Name" autoComplete="name" placeholder="Your name" value={values.name} onChange={update} error={errors.name} />
-                <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={update} error={errors.email} />
+                <Field id="name" label="Name" autoComplete="name" value={values.name} onChange={update} error={errors.name} />
+                <Field id="email" label="Email" type="email" autoComplete="email" value={values.email} onChange={update} error={errors.email} />
               </div>
               <div className="mt-5">
-                <Field id="subject" label="Subject" placeholder="What's this about?" value={values.subject} onChange={update} error={errors.subject} />
+                <Field id="subject" label="Subject" value={values.subject} onChange={update} error={errors.subject} />
               </div>
               <div className="mt-5">
-                <Field id="message" label="Message" as="textarea" rows={5} placeholder="Tell me a little about your idea or question…" value={values.message} onChange={update} error={errors.message} />
+                <Field id="message" label="Message" as="textarea" rows={5} value={values.message} onChange={update} error={errors.message} />
               </div>
 
               {/* Spam honeypot, hidden from people and screen readers */}
@@ -236,6 +265,19 @@ export default function Contact() {
                   </Button>
                 </Magnetic>
               </div>
+
+              {planes > 0 && (
+                <motion.span
+                  key={planes}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-10 bottom-24 text-accent"
+                  initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
+                  animate={{ x: 240, y: -280, opacity: 0, rotate: -18, scale: 0.6 }}
+                  transition={{ duration: 1.3, ease: [0.5, 0, 0.75, 0] }}
+                >
+                  <Send className="size-7" />
+                </motion.span>
+              )}
 
               <div aria-live="polite" id="form-status">
                 <AnimatePresence>

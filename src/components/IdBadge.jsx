@@ -5,6 +5,7 @@ import { profile } from '../data/profile'
 import { useFancyPointer, useMediaQuery } from '../hooks/useMediaQuery'
 import { useAchievements } from '../context/AchievementsContext'
 import { scrollToSection } from '../lib/events'
+import { sfx } from '../lib/sound'
 
 /*
  * A conference-style ID badge hanging from a lanyard.
@@ -245,7 +246,10 @@ export default function IdBadge({ ready = true }) {
     tiltY.set(0)
   }
 
-  const toggleFlip = () => setFlipped((f) => !f)
+  const toggleFlip = () => {
+    sfx.whoosh()
+    setFlipped((f) => !f)
+  }
 
   return (
     <div className="relative mx-auto h-[34rem] w-full max-w-md sm:h-[37rem] lg:h-full lg:min-h-[36rem] lg:max-w-none">

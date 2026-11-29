@@ -5,6 +5,11 @@ import { useIntro } from '../../context/IntroContext'
 // Sections a visitor needs to see for the "Explorer" achievement
 const EXPLORE_IDS = ['home', 'about', 'skills', 'projects', 'testing', 'playground', 'journey', 'contact']
 const AWAY_TITLE = '🐛 Come back! The bugs are escaping…'
+const BUG_ICON =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><text x="32" y="44" text-anchor="middle" font-size="34">🐛</text></svg>',
+  )
 
 /** Site-wide achievement triggers plus a couple of small easter eggs. Renders nothing. */
 export default function AchievementWatchers() {
@@ -42,13 +47,17 @@ export default function AchievementWatchers() {
   // Easter egg: the browser tab calls you back when you switch away
   useEffect(() => {
     const original = document.title
+    const icon = document.querySelector('link[rel="icon"]')
+    const originalIcon = icon?.getAttribute('href')
     const onVisibility = () => {
       document.title = document.hidden ? AWAY_TITLE : original
+      if (icon) icon.setAttribute('href', document.hidden ? BUG_ICON : originalIcon)
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
       document.title = original
+      if (icon && originalIcon) icon.setAttribute('href', originalIcon)
     }
   }, [])
 

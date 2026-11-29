@@ -5,6 +5,7 @@
  * - `isProposal`: true marks it clearly as a proposal/concept, not a finished app
  * - `links.live` / `links.code`: leave '' until you have real URLs
  * - `hasCode`: false hides the "View Code" button entirely
+ * - `accent`: the color the section glows with when this project is hovered
  * - `image`: import a screenshot from src/assets and assign it here, e.g.
  *     import cafeShot from '../assets/carlo-cafe.png'   ->   image: cafeShot
  *   While empty, an illustrated preview (`cover`) is shown instead.
@@ -31,6 +32,7 @@ export const projects = [
     hasCode: true,
     image: null,
     cover: 'pos',
+    accent: '#f59e0b', // hover tint color
   },
   {
     id: 'ar-library',
@@ -54,6 +56,7 @@ export const projects = [
     hasCode: false,
     image: null,
     cover: 'library',
+    accent: '#a78bfa',
   },
   {
     id: 'bac-tracking',
@@ -77,6 +80,7 @@ export const projects = [
     hasCode: false,
     image: null,
     cover: 'bac',
+    accent: '#2dd4bf',
   },
   {
     id: 'marin',
@@ -92,6 +96,7 @@ export const projects = [
     hasCode: true,
     image: null,
     cover: 'marin',
+    accent: '#4ade80',
     bug: 'projects', // a hidden Bug Hunt bug lives on this card
   },
 ]

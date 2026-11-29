@@ -1,11 +1,25 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { profile } from '../data/profile'
+import { projects } from '../data/projects'
+import { technologyCount } from '../data/skills'
+import { BUGS } from '../context/BugHuntContext'
 import { useIntro } from '../context/IntroContext'
 
 const SEEN_KEY = 'carlo-portfolio:intro-seen'
-const DURATION = 1500
+const DURATION = 1700
+const PANELS = 5
 const EASE = [0.76, 0, 0.24, 1]
+
+// Boot log lines appear as the counter passes each threshold (numbers come from real data)
+const BOOT_LOG = [
+  [0, 'initializing portfolio'],
+  [16, `loading ${projects.length} projects`],
+  [34, `indexing ${technologyCount} technologies`],
+  [52, 'running tests ... 3 passed'],
+  [70, `hiding ${BUGS.length} bugs`],
+  [88, 'ready.'],
+]
 
 function shouldShow() {
   try {
@@ -21,10 +35,13 @@ const line = {
   show: (i) => ({ y: '0%', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 + i * 0.08 } }),
 }
 
-/** Intro curtain: counts to 100, then wipes upward to reveal the site. Shown once per visit. */
+/**
+ * Intro: counts to 100 with a boot log, then five curtain panels lift away
+ * one after another to reveal the site. Shown once per visit.
+ */
 export default function Preloader() {
   const { finish } = useIntro()
-  const [visible, setVisible] = useState(shouldShow)
+  const [phase, setPhase] = useState(() => (shouldShow() ? 'loading' : 'done')) // loading | exit | done
   const [count, setCount] = useState(0)
   const [fontsReady, setFontsReady] = useState(false)
 
@@ -40,10 +57,11 @@ export default function Preloader() {
   }, [])
 
   useEffect(() => {
-    if (!visible) {
+    if (phase === 'done') {
       finish()
       return
     }
+    if (phase !== 'loading') return
     document.body.style.overflow = 'hidden'
     const start = performance.now()
     let raf
@@ -61,8 +79,8 @@ export default function Preloader() {
             // ignore
           }
           document.body.style.overflow = ''
-          setVisible(false)
-          finish()
+          setPhase('exit')
+          finish() // the hero starts animating while the curtains lift
         }, 250)
       }
     }
@@ -72,28 +90,46 @@ export default function Preloader() {
       clearTimeout(timer)
       document.body.style.overflow = ''
     }
-    // Runs once on mount by design
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [phase, finish])
+
+  // Remove the overlay once the last panel has lifted
+  useEffect(() => {
+    if (phase !== 'exit') return
+    const timer = setTimeout(() => setPhase('done'), 950 + PANELS * 70)
+    return () => clearTimeout(timer)
+  }, [phase])
+
+  if (phase === 'done') return null
+  const exiting = phase === 'exit'
 
   return (
-    <AnimatePresence>
-      {visible && (
+    <div aria-hidden="true" className="fixed inset-0 z-[200]">
+      {/* Curtain panels */}
+      {Array.from({ length: PANELS }).map((_, i) => (
         <motion.div
-          key="preloader"
-          aria-hidden="true"
-          className="fixed inset-0 z-[200] flex flex-col justify-between bg-ink px-6 py-6 sm:px-10 sm:py-8"
-          initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-          exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-          transition={{ duration: 0.95, ease: EASE }}
-        >
-          <div className="flex items-center justify-between font-mono text-xs text-dim">
-            <span className="grid size-9 place-items-center rounded-lg border border-line font-display text-sm font-bold text-fg">
-              {profile.initials}
-            </span>
-            <span>Portfolio © {new Date().getFullYear()}</span>
-          </div>
+          key={i}
+          className="absolute inset-y-0 border-r border-white/[0.04] bg-ink"
+          style={{ left: `${(i * 100) / PANELS}%`, width: `calc(${100 / PANELS}% + 1px)` }}
+          initial={{ y: '0%' }}
+          animate={{ y: exiting ? '-100%' : '0%' }}
+          transition={{ duration: 0.85, ease: EASE, delay: exiting ? i * 0.07 : 0 }}
+        />
+      ))}
 
+      {/* Content */}
+      <motion.div
+        className="absolute inset-0 flex flex-col justify-between px-6 py-6 sm:px-10 sm:py-8"
+        animate={{ opacity: exiting ? 0 : 1, y: exiting ? -24 : 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+      >
+        <div className="flex items-center justify-between font-mono text-xs text-dim">
+          <span className="grid size-9 place-items-center rounded-lg border border-line font-display text-sm font-bold text-fg">
+            {profile.initials}
+          </span>
+          <span>Portfolio © {new Date().getFullYear()}</span>
+        </div>
+
+        <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <div>
             {['Carlo V.', 'Delos Santos'].map((text, i) => (
               <span key={text} className="block overflow-hidden">
@@ -111,20 +147,30 @@ export default function Preloader() {
             <p className="mt-5 font-mono text-xs text-dim">Building · Testing · Exploring</p>
           </div>
 
-          <div>
-            <div className="flex items-end justify-between">
-              <span className="font-mono text-xs text-dim">loading experience</span>
-              <span className="font-display text-7xl leading-none font-semibold tracking-tight text-fg tabular-nums sm:text-9xl">
-                {count}
-                <span className="text-accent">%</span>
-              </span>
-            </div>
-            <div className="mt-5 h-px w-full bg-line">
-              <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${count / 100})` }} />
-            </div>
+          {/* Boot log */}
+          <ul className="min-h-[9rem] space-y-1 font-mono text-[11px] text-dim md:text-right">
+            {BOOT_LOG.filter(([at]) => count >= at).map(([, text], i, shown) => (
+              <li key={text} className={i === shown.length - 1 ? 'text-fg' : undefined}>
+                <span className="text-accent">&gt;</span> {text}
+                {text === 'ready.' ? <span className="ml-1 text-ok">✓</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <div className="flex items-end justify-between">
+            <span className="font-mono text-xs text-dim">loading experience</span>
+            <span className="font-display text-7xl leading-none font-semibold tracking-tight text-fg tabular-nums sm:text-9xl">
+              {count}
+              <span className="text-accent">%</span>
+            </span>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <div className="mt-5 h-px w-full bg-line">
+            <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${count / 100})` }} />
+          </div>
+        </div>
+      </motion.div>
+    </div>
   )
 }

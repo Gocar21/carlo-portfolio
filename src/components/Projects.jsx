@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionTemplate, useScroll, useTransform } from 'framer-motion'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import ProjectCard from './projects/ProjectCard'
 import ProjectModal from './projects/ProjectModal'
 import ProjectIndex from './projects/ProjectIndex'
+import { projects } from '../data/projects'
+import { EVENTS } from '../lib/events'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useWindowEvent } from '../hooks/useWindowEvent'
 import { useAchievements } from '../context/AchievementsContext'
 
 const OPENED_KEY = 'carlo-portfolio:opened-projects'
-import { projects } from '../data/projects'
-import { EVENTS } from '../lib/events'
-import { useWindowEvent } from '../hooks/useWindowEvent'
 
 const FILTERS = [
   { id: 'all', label: 'All', test: () => true },
@@ -20,12 +20,77 @@ const FILTERS = [
   { id: 'proposals', label: 'Proposals', test: (p) => p.isProposal },
 ]
 
+/* ---------- Phones: cards stack like a deck as you scroll ---------- */
+
+function StackItem({ project, i, count, progress, onOpen }) {
+  const isLast = i === count - 1
+  const range = [i / count, (i + 1) / count]
+  const scale = useTransform(progress, range, [1, isLast ? 1 : 0.9])
+  const brightness = useTransform(progress, range, [1, isLast ? 1 : 0.5])
+  const filter = useMotionTemplate`brightness(${brightness})`
+  return (
+    <li className="sticky mb-6 last:mb-0" style={{ top: `calc(5.5rem + ${i * 0.85}rem)` }}>
+      {/* Solid backing so stacked cards don't show through each other */}
+      <motion.div className="rounded-2xl bg-ink" style={{ scale, filter, transformOrigin: '50% 0%' }}>
+        <ProjectCard project={project} index={projects.indexOf(project)} onOpen={onOpen} />
+      </motion.div>
+    </li>
+  )
+}
+
+function CardStack({ items, onOpen }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  return (
+    <ul ref={ref} className="relative">
+      {items.map((project, i) => (
+        <StackItem
+          key={project.id}
+          project={project}
+          i={i}
+          count={items.length}
+          progress={scrollYProgress}
+          onOpen={onOpen}
+        />
+      ))}
+    </ul>
+  )
+}
+
+/* ---------- Tablets: two-column grid ---------- */
+
+function CardGrid({ items, onOpen }) {
+  return (
+    <motion.ul layout className="grid gap-5 md:grid-cols-2">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {items.map((project) => (
+          <motion.li
+            key={project.id}
+            layout
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Reveal className="h-full">
+              <ProjectCard project={project} index={projects.indexOf(project)} onOpen={onOpen} />
+            </Reveal>
+          </motion.li>
+        ))}
+      </AnimatePresence>
+    </motion.ul>
+  )
+}
+
 export default function Projects() {
   const [selected, setSelected] = useState(null)
   const [filter, setFilter] = useState('all')
+  const [tint, setTint] = useState(null) // accent color of the hovered project (desktop)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isPhone = useMediaQuery('(max-width: 767px)')
   const { unlock } = useAchievements()
 
+  // "Case Closed" achievement once every project has been opened
   useEffect(() => {
     if (!selected) return
     try {
@@ -49,7 +114,20 @@ export default function Projects() {
   const visible = projects.filter(active.test)
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="relative py-24 md:py-32">
+    <section id="projects" aria-labelledby="projects-title" className="relative isolate py-24 md:py-32">
+      {/* Glow in the hovered project's color */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          '--tint': tint ?? 'transparent',
+          opacity: tint ? 1 : 0,
+          transition: 'opacity 0.7s ease, --tint 0.7s ease',
+          background:
+            'radial-gradient(55% 45% at 50% 62%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 72%)',
+        }}
+      />
+
       <Container>
         <SectionHeading
           id="projects-title"
@@ -95,27 +173,12 @@ export default function Projects() {
 
         {isDesktop ? (
           <Reveal>
-            <ProjectIndex items={visible} onOpen={setSelected} />
+            <ProjectIndex items={visible} onOpen={setSelected} onHoverChange={(p) => setTint(p?.accent ?? null)} />
           </Reveal>
+        ) : isPhone ? (
+          <CardStack key={filter} items={visible} onOpen={setSelected} />
         ) : (
-          <motion.ul layout className="grid gap-5 md:grid-cols-2">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {visible.map((project) => (
-                <motion.li
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <Reveal className="h-full">
-                    <ProjectCard project={project} index={projects.indexOf(project)} onOpen={setSelected} />
-                  </Reveal>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </motion.ul>
+          <CardGrid items={visible} onOpen={setSelected} />
         )}
       </Container>
 

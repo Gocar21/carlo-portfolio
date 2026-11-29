@@ -67,8 +67,8 @@ export default function Marquee() {
           {FOCUS.map((item, i) => (
             <span key={item} className="flex items-center">
               <span
-                className={`px-6 font-display text-4xl font-semibold tracking-[-0.03em] whitespace-nowrap md:px-10 md:text-6xl lg:text-7xl ${
-                  i % 2 ? 'text-stroke text-transparent' : 'text-fg'
+                className={`px-6 font-display text-4xl font-semibold tracking-[-0.03em] whitespace-nowrap transition-colors duration-300 md:px-10 md:text-6xl lg:text-7xl ${
+                  i % 2 ? 'text-stroke text-transparent hover:text-accent/80' : 'text-fg hover:text-accent'
                 }`}
               >
                 {item}

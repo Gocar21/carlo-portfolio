@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BadgeCheck, Bug, Play, RotateCcw, Timer, Trophy, X } from 'lucide-react'
 import { EVENTS, emit } from '../../lib/events'
 import { useAchievements } from '../../context/AchievementsContext'
+import { sfx } from '../../lib/sound'
 import { useWindowEvent } from '../../hooks/useWindowEvent'
 
 /**
@@ -202,8 +203,13 @@ export default function BugSmasher() {
     const points = KINDS[en.kind].points
     scoreRef.current = Math.max(0, scoreRef.current + points)
     setScore(scoreRef.current)
-    if (en.kind === 'feature') stats.current.features += 1
-    else stats.current.squashed += 1
+    if (en.kind === 'feature') {
+      stats.current.features += 1
+      sfx.error()
+    } else {
+      stats.current.squashed += 1
+      sfx.pop()
+    }
 
     const effect = {
       id: ++uid,

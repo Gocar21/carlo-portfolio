@@ -222,7 +222,7 @@ export default function Playground() {
           ref={gridRef}
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:auto-rows-[minmax(14rem,auto)] lg:grid-cols-6"
         >
-          <Reveal className="md:col-span-2 lg:col-span-4 lg:row-span-2">
+          <Reveal className="border-beam rounded-2xl md:col-span-2 lg:col-span-4 lg:row-span-2">
             <Terminal ready={inView} className="h-full" logClassName="h-64 sm:h-72 lg:h-[19.5rem]" />
           </Reveal>
           <Reveal delay={0.05} className="lg:col-span-2">
@@ -234,7 +234,7 @@ export default function Playground() {
           <Reveal className="lg:col-span-2">
             <DebugTile />
           </Reveal>
-          <Reveal delay={0.05} className="lg:col-span-2">
+          <Reveal delay={0.05} className="border-beam rounded-2xl lg:col-span-2">
             <AchievementsTile />
           </Reveal>
           <Reveal delay={0.1} className="md:col-span-2 lg:col-span-2">

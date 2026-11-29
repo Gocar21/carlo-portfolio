@@ -1,7 +1,7 @@
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
-import HiddenBug from './bughunt/HiddenBug'
+import CodeCard from './CodeCard'
 import ScrollText from './ui/ScrollText'
 import CountUp from './ui/CountUp'
 import { profile } from '../data/profile'
@@ -14,13 +14,6 @@ const stats = [
   { value: `${technologyCount}`, label: 'Technologies Explored' },
   { value: `${projects.length}`, label: 'Academic & Personal Projects' },
   { value: '∞', label: 'Continuous Learning' },
-]
-
-const facts = [
-  ['degree', profile.degree],
-  ['school', profile.school],
-  ['location', profile.location],
-  ['focus', profile.focus.join(', ')],
 ]
 
 export default function About() {
@@ -52,24 +45,8 @@ export default function About() {
             </p>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="rounded-2xl border border-line bg-surface/60 p-6 font-mono text-[13px] sm:p-7">
-              <p className="mb-5 text-dim">
-                <span className="text-accent">const</span> carlo = {'{'}
-              </p>
-              <dl className="space-y-3.5 pl-4">
-                {facts.map(([key, value]) => (
-                  <div key={key} className="grid grid-cols-[5.5rem_1fr] gap-3">
-                    <dt className="text-dim">{key}:</dt>
-                    <dd className="text-fg/90">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-5 flex items-center justify-between text-dim">
-                {'}'}
-                <HiddenBug id="about" />
-              </p>
-            </div>
+          <Reveal delay={0.1} className="min-w-0">
+            <CodeCard />
           </Reveal>
         </div>
 
@@ -78,7 +55,7 @@ export default function About() {
             {stats.map((stat, i) => (
               <li
                 key={stat.label}
-                className={`bg-surface/40 p-6 sm:p-8 ${i % 2 === 0 ? 'border-r border-line' : ''} ${
+                className={`group relative bg-surface/40 p-6 transition-colors duration-300 hover:bg-white/[0.04] sm:p-8 ${i % 2 === 0 ? 'border-r border-line' : ''} ${
                   i < 2 ? 'border-b border-line md:border-b-0' : ''
                 } ${i === 1 ? 'md:border-r' : ''}`}
               >
@@ -86,6 +63,10 @@ export default function About() {
                   <CountUp value={stat.value} />
                 </p>
                 <p className="mt-2 text-sm leading-snug text-muted">{stat.label}</p>
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-accent to-accent/0 transition-all duration-500 group-hover:w-full"
+                />
               </li>
             ))}
           </ul>

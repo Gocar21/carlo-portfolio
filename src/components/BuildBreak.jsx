@@ -21,7 +21,7 @@ function Statement({ verb, tone }) {
   const outline = tone === 'build' ? 'text-stroke' : 'text-stroke-ink'
   return (
     <p className="font-display text-[15vw] leading-[0.86] font-bold tracking-[-0.055em] uppercase sm:text-[13vw] lg:text-[10.5rem]">
-      <span className={`block ${solid}`}>I {verb}</span>
+      <span className={`block ${solid} ${tone === 'build' ? 'glitch' : ''}`}>I {verb}</span>
       <span className={`block text-transparent ${outline}`}>Software.</span>
     </p>
   )
