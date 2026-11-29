@@ -3,7 +3,7 @@ import { ArrowDown, Bug } from 'lucide-react'
 import Container from './ui/Container'
 import Reveal from './ui/Reveal'
 import SplitText from './ui/SplitText'
-import { Eyebrow } from './ui/SectionHeading'
+import { Eyebrow, SectionNumber } from './ui/SectionHeading'
 import TestRunner from './TestRunner'
 
 /** Points testers-at-heart to the Playground section. */
@@ -42,11 +42,13 @@ export default function TestingInterest() {
       <Container className="relative grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
         <div>
           <motion.div
+            className="relative isolate"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: '0px 0px -10% 0px' }}
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
           >
+            <SectionNumber index="04" className="-top-16 -left-4 text-[9rem] sm:text-[12rem] md:-top-24 md:text-[15rem]" />
             <Eyebrow label="Quality assurance" index="04" tone="text-bug" className="mb-6" />
             <h2
               id="testing-title"

@@ -349,7 +349,7 @@ export default function Terminal({ ready = true, className = '', logClassName = 
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10]/95 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)] backdrop-blur-md ${className}`}
+      className={`glow-card flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b1013]/95 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)] backdrop-blur-md ${className}`}
     >
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#ff5f57]/70" />

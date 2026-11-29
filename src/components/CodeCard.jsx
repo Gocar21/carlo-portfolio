@@ -63,7 +63,7 @@ export default function CodeCard() {
   const done = typed >= TOTAL
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-2xl border border-line bg-[#0d0d10]/90 font-mono text-[12.5px] shadow-[0_30px_70px_-35px_rgb(0_0_0/0.9)]">
+    <div ref={ref} className="glow-card overflow-hidden rounded-2xl border border-line bg-[#0b1013]/90 font-mono text-[12.5px] shadow-[0_30px_70px_-35px_rgb(0_0_0/0.9)]">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#ff5f57]/70" />
         <span className="size-2.5 rounded-full bg-[#febc2e]/70" />

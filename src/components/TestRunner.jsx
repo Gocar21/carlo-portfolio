@@ -76,7 +76,7 @@ export default function TestRunner() {
   return (
     <div
       ref={ref}
-      className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]"
+      className="glow-card overflow-hidden rounded-2xl border border-white/10 bg-[#0b1013] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]"
     >
       <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
         <div className="flex items-center gap-2">

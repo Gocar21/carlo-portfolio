@@ -10,6 +10,8 @@ import SocialIcon, { prettyUrl } from './ui/SocialIcon'
 import { contact, profile, socials } from '../data/profile'
 import { useClock } from '../hooks/useClock'
 import IdBadge from './IdBadge'
+import RotatingBadge from './ui/RotatingBadge'
+import { focusContactForm } from '../lib/events'
 
 /**
  * Form delivery:
@@ -57,7 +59,7 @@ function ChannelLink({ channel }) {
 
   if (!channel.url) {
     return (
-      <div className="flex items-center gap-4 rounded-xl border border-dashed border-line p-3.5 opacity-70">
+      <div className="glow-card flex items-center gap-4 rounded-xl border border-dashed border-line p-3.5 opacity-70">
         {content}
       </div>
     )
@@ -68,7 +70,7 @@ function ChannelLink({ channel }) {
     <a
       href={channel.url}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-      className="group flex items-center gap-4 rounded-xl border border-line bg-surface/40 p-3.5 transition-colors hover:border-white/15 hover:bg-white/[0.03]"
+      className="glow-card group flex items-center gap-4 rounded-xl border border-line bg-surface/40 p-3.5 transition-colors hover:border-white/15 hover:bg-white/[0.03]"
     >
       {content}
       <ArrowUpRight
@@ -201,13 +203,22 @@ export default function Contact() {
         className="pointer-events-none absolute top-1/3 -left-40 size-[420px] rounded-full bg-warm/[0.05] blur-[130px]"
       />
       <Container className="relative">
-        <SectionHeading
-          id="contact-title"
-          index="07"
-          label="Contact"
-          title="Let's Build Something *Together.*"
-          description="Have a project idea, collaboration opportunity, or just want to talk about technology? Feel free to reach out."
-        />
+        <div className="flex items-end justify-between gap-10">
+          <SectionHeading
+            id="contact-title"
+            index="07"
+            label="Contact"
+            title="Let's Build Something *Together.*"
+            description="Have a project idea, collaboration opportunity, or just want to talk about technology? Feel free to reach out."
+          />
+          <Reveal delay={0.15} className="mb-16 hidden lg:block">
+            <RotatingBadge
+              text={`${profile.status ? `${profile.status} ✦ ` : ''}Let's talk ✦ `}
+              label="Write me a message"
+              onClick={focusContactForm}
+            />
+          </Reveal>
+        </div>
 
         <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           {/* The ID badge hangs here: drag it, flip it, or use "Say hi" on the back */}

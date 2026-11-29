@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
 import { technologyCount } from '../data/skills'
@@ -8,7 +8,8 @@ import { useIntro } from '../context/IntroContext'
 
 const SEEN_KEY = 'carlo-portfolio:intro-seen'
 const DURATION = 1700
-const PANELS = 5
+const RING_R = 64 // radius of the progress ring, in px
+const RING_C = 2 * Math.PI * RING_R
 const EASE = [0.76, 0, 0.24, 1]
 
 // Boot log lines appear as the counter passes each threshold (numbers come from real data)
@@ -30,14 +31,12 @@ function shouldShow() {
   }
 }
 
-const line = {
-  hidden: { y: '110%' },
-  show: (i) => ({ y: '0%', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 + i * 0.08 } }),
-}
+const fmt = (v, pos, neg) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? pos : neg}`
 
 /**
- * Intro: counts to 100 with a boot log, then five curtain panels lift away
- * one after another to reveal the site. Shown once per visit.
+ * Intro: a teal → amber orbit ring fills up while the counter runs and a boot
+ * log ticks by. Then the ring opens like an iris and the site appears through
+ * it. Shown once per visit; skipped for reduced motion.
  */
 export default function Preloader() {
   const { finish } = useIntro()
@@ -45,7 +44,14 @@ export default function Preloader() {
   const [count, setCount] = useState(0)
   const [fontsReady, setFontsReady] = useState(false)
 
-  // Reveal the name only once the display font has loaded (avoids a flash of the fallback font)
+  // Iris: a hole in the overlay that grows from the ring to the corners of the screen
+  const iris = useMotionValue(0)
+  const irisEdge = useTransform(iris, (r) => r + 1.5)
+  const mask = useMotionTemplate`radial-gradient(circle at 50% 50%, transparent ${iris}px, #000 ${irisEdge}px)`
+  const ringScale = useTransform(iris, (r) => Math.max(1, r / RING_R))
+  const ringOpacity = useTransform(iris, [RING_R, RING_R * 5], [1, 0])
+
+  // Show the text only once the fonts have loaded (avoids a flash of the fallback font)
   useEffect(() => {
     let cancelled = false
     const fallback = setTimeout(() => setFontsReady(true), 700)
@@ -80,8 +86,8 @@ export default function Preloader() {
           }
           document.body.style.overflow = ''
           setPhase('exit')
-          finish() // the hero starts animating while the curtains lift
-        }, 250)
+          finish() // the hero starts animating while the iris opens
+        }, 280)
       }
     }
     raf = requestAnimationFrame(tick)
@@ -92,85 +98,134 @@ export default function Preloader() {
     }
   }, [phase, finish])
 
-  // Remove the overlay once the last panel has lifted
+  // Open the iris, then remove the overlay
   useEffect(() => {
     if (phase !== 'exit') return
-    const timer = setTimeout(() => setPhase('done'), 950 + PANELS * 70)
-    return () => clearTimeout(timer)
-  }, [phase])
+    iris.set(RING_R - 3)
+    const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 60
+    const controls = animate(iris, maxR, {
+      duration: 1.15,
+      delay: 0.18,
+      ease: EASE,
+      onComplete: () => setPhase('done'),
+    })
+    return () => controls.stop()
+  }, [phase, iris])
 
   if (phase === 'done') return null
   const exiting = phase === 'exit'
+  const line = BOOT_LOG.filter(([at]) => count >= at).at(-1)?.[1]
+  const angle = (count / 100) * Math.PI * 2 - Math.PI / 2
+  const headX = 90 + RING_R * Math.cos(angle)
+  const headY = 90 + RING_R * Math.sin(angle)
+  const textFade = {
+    initial: { opacity: 0 },
+    animate: { opacity: fontsReady && !exiting ? 1 : 0 },
+    transition: { duration: exiting ? 0.25 : 0.6 },
+  }
 
   return (
-    <div aria-hidden="true" className="fixed inset-0 z-[200]">
-      {/* Curtain panels */}
-      {Array.from({ length: PANELS }).map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute inset-y-0 border-r border-white/[0.04] bg-ink"
-          style={{ left: `${(i * 100) / PANELS}%`, width: `calc(${100 / PANELS}% + 1px)` }}
-          initial={{ y: '0%' }}
-          animate={{ y: exiting ? '-100%' : '0%' }}
-          transition={{ duration: 0.85, ease: EASE, delay: exiting ? i * 0.07 : 0 }}
-        />
-      ))}
+    <motion.div
+      aria-hidden="true"
+      className="fixed inset-0 z-[200] bg-ink"
+      style={exiting ? { WebkitMaskImage: mask, maskImage: mask } : undefined}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgb(45_212_191/0.09),transparent_38%)]" />
 
-      {/* Content */}
+      {/* Corners */}
       <motion.div
-        className="absolute inset-0 flex flex-col justify-between px-6 py-6 sm:px-10 sm:py-8"
-        animate={{ opacity: exiting ? 0 : 1, y: exiting ? -24 : 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
+        {...textFade}
+        className="absolute inset-x-0 top-0 flex items-center justify-between px-6 py-6 font-mono text-[11px] text-dim sm:px-10 sm:py-8"
       >
-        <div className="flex items-center justify-between font-mono text-xs text-dim">
-          <span className="grid size-9 place-items-center rounded-lg border border-line font-display text-sm font-bold text-fg">
+        <span className="flex items-center gap-3">
+          <span className="grid size-8 place-items-center rounded-full border border-white/15 font-display text-[11px] font-bold text-fg">
             {profile.initials}
           </span>
-          <span>Portfolio © {new Date().getFullYear()}</span>
-        </div>
+          <span className="label-caps hidden text-fg/80 sm:inline">{profile.name}</span>
+        </span>
+        <span>Portfolio © {new Date().getFullYear()}</span>
+      </motion.div>
+      <motion.div
+        {...textFade}
+        className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-6 px-6 py-6 font-mono text-[10px] tracking-[0.2em] text-dim uppercase sm:px-10 sm:py-8"
+      >
+        <span>
+          {profile.coordinates.label} · {fmt(profile.coordinates.lat, 'N', 'S')} · {fmt(profile.coordinates.lon, 'E', 'W')}
+        </span>
+        <span className="hidden sm:inline">Building · Testing · Exploring</span>
+      </motion.div>
 
-        <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <div>
-            {['Carlo V.', 'Delos Santos'].map((text, i) => (
-              <span key={text} className="block overflow-hidden">
-                <motion.span
-                  className="block font-display text-5xl leading-[1] font-semibold tracking-[-0.04em] text-fg sm:text-7xl md:text-8xl"
-                  variants={line}
-                  initial="hidden"
-                  animate={fontsReady ? 'show' : 'hidden'}
-                  custom={i}
-                >
-                  {text}
-                </motion.span>
-              </span>
-            ))}
-            <p className="mt-5 font-mono text-xs text-dim">Building · Testing · Exploring</p>
-          </div>
+      {/* Progress ring (it becomes the edge of the iris on exit) */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 size-[180px] -translate-x-1/2 -translate-y-1/2"
+        style={{ scale: ringScale, opacity: ringOpacity }}
+      >
+        <svg viewBox="0 0 180 180" className="size-full overflow-visible">
+          <defs>
+            <linearGradient id="intro-ring" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#2dd4bf" />
+              <stop offset="1" stopColor="#f5a33b" />
+            </linearGradient>
+            <filter id="intro-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
+          </defs>
+          <circle cx="90" cy="90" r={RING_R} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="1" />
+          <circle
+            cx="90"
+            cy="90"
+            r={RING_R}
+            fill="none"
+            stroke="url(#intro-ring)"
+            strokeWidth={exiting ? 1.5 : 2}
+            strokeLinecap="round"
+            strokeDasharray={RING_C}
+            strokeDashoffset={RING_C * (1 - count / 100)}
+            transform="rotate(-90 90 90)"
+          />
+          {!exiting && count > 0 && (
+            <g>
+              <circle cx={headX} cy={headY} r="7" fill="#5eead4" opacity="0.5" filter="url(#intro-glow)" />
+              <circle cx={headX} cy={headY} r="2.6" fill="#ffffff" />
+            </g>
+          )}
+        </svg>
+      </motion.div>
 
-          {/* Boot log */}
-          <ul className="min-h-[9rem] space-y-1 font-mono text-[11px] text-dim md:text-right">
-            {BOOT_LOG.filter(([at]) => count >= at).map(([, text], i, shown) => (
-              <li key={text} className={i === shown.length - 1 ? 'text-fg' : undefined}>
-                <span className="text-accent">&gt;</span> {text}
-                {text === 'ready.' ? <span className="ml-1 text-ok">✓</span> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* Counter in the middle of the ring */}
+      <motion.p
+        {...textFade}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[2.6rem] leading-none font-bold tracking-[-0.04em] text-fg tabular-nums"
+      >
+        {count}
+        <span className="text-gradient ml-0.5 align-top text-lg">%</span>
+      </motion.p>
 
-        <div>
-          <div className="flex items-end justify-between">
-            <span className="font-mono text-xs text-dim">loading experience</span>
-            <span className="font-display text-7xl leading-none font-semibold tracking-tight text-fg tabular-nums sm:text-9xl">
-              {count}
-              <span className="text-gradient">%</span>
-            </span>
-          </div>
-          <div className="mt-5 h-px w-full bg-line">
-            <div className="h-full origin-left bg-gradient-to-r from-accent to-warm" style={{ transform: `scaleX(${count / 100})` }} />
-          </div>
+      {/* Boot log: one line at a time under the ring */}
+      <motion.div
+        {...textFade}
+        className="absolute inset-x-0 top-[calc(50%+7rem)] flex flex-col items-center gap-3 text-center"
+      >
+        <p className="label-caps text-fg/75">
+          <span className="sm:hidden">Build · Test · Break · Fix</span>
+          <span className="hidden sm:inline">Building · Testing · Breaking · Fixing</span>
+        </p>
+        <div className="relative h-5 w-72 overflow-hidden font-mono text-[11px] text-dim">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.p
+              key={line}
+              className="absolute inset-x-0"
+              initial={{ y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -14, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <span className="text-accent">&gt;</span> {line}
+              {line === 'ready.' && <span className="ml-1 text-ok">✓</span>}
+            </motion.p>
+          </AnimatePresence>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   )
 }

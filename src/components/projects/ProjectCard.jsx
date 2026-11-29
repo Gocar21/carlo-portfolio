@@ -85,7 +85,7 @@ export default function ProjectCard({ project, index, total, onOpen }) {
     <motion.article
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className="spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/70 transition-colors duration-300 hover:border-white/15"
+      className="spotlight glow-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/70 transition-colors duration-300 hover:border-white/15"
       style={{ rotateX, rotateY, transformPerspective: 1100 }}
     >
       {/* Browser-style top bar with the project counter */}

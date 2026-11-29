@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useAnimationFrame, useMotionValue, useSpring } from 'framer-motion'
 import { useFancyPointer } from '../hooks/useMediaQuery'
+
+// How fast the little satellite circles the ring (degrees per second)
+const ORBIT_SPEED = { default: 150, link: 420, pressed: 760 }
 
 const SIZES = { default: 34, link: 60, view: 92, drag: 84, bug: 46, text: 0, lens: 0 }
 const BUBBLES = new Set(['view', 'drag'])
@@ -22,6 +25,16 @@ export default function Cursor() {
   const y = useMotionValue(-100)
   const ringX = useSpring(x, { stiffness: 380, damping: 32, mass: 0.6 })
   const ringY = useSpring(y, { stiffness: 380, damping: 32, mass: 0.6 })
+
+  // A small teal satellite orbits the ring: faster over links, fastest while pressing
+  const orbit = useMotionValue(0)
+  const orbitSpeed = useRef(ORBIT_SPEED.default)
+  const orbitTarget = pressed ? ORBIT_SPEED.pressed : variant === 'link' ? ORBIT_SPEED.link : ORBIT_SPEED.default
+  useAnimationFrame((_, delta) => {
+    if (!enabled) return
+    orbitSpeed.current += (orbitTarget - orbitSpeed.current) * 0.08
+    orbit.set((orbit.get() + (orbitSpeed.current * delta) / 1000) % 360)
+  })
 
   useEffect(() => {
     if (!enabled) return
@@ -99,6 +112,11 @@ export default function Cursor() {
             <span className="text-[11px] font-medium tracking-[0.12em] uppercase">
               {label || (variant === 'drag' ? 'Drag' : 'View')}
             </span>
+          )}
+          {(variant === 'default' || variant === 'link') && (
+            <motion.span className="absolute inset-0" style={{ rotate: orbit }}>
+              <span className="absolute -top-[3px] left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_rgb(45_212_191/0.9)]" />
+            </motion.span>
           )}
         </motion.div>
       </motion.div>

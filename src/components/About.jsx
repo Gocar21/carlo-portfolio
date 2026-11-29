@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
@@ -7,6 +8,21 @@ import CountUp from './ui/CountUp'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
 import { technologyCount } from '../data/skills'
+
+/** Key phrase with a teal → amber underline that draws itself in when it scrolls into view. */
+function Highlight({ children, delay = 0.3 }) {
+  return (
+    <motion.span
+      className="bg-[linear-gradient(90deg,#2dd4bf,#f5a33b)] bg-[position:0_100%] bg-no-repeat pb-0.5 text-fg"
+      initial={{ backgroundSize: '0% 1px' }}
+      whileInView={{ backgroundSize: '100% 1px' }}
+      viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+      transition={{ duration: 1.3, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.span>
+  )
+}
 
 // Stats are derived from real data or plain facts, so they stay honest. Edit freely.
 const stats = [
@@ -30,7 +46,7 @@ export default function About() {
         <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
           <Reveal className="space-y-5 text-base leading-relaxed text-pretty text-muted sm:text-lg">
             <p>
-              I'm an <span className="text-fg">Information Technology student at {profile.school}</span> who enjoys
+              I'm an <Highlight>Information Technology student at {profile.school}</Highlight> who enjoys
               programming and exploring different technologies, from desktop applications to web development and
               databases.
             </p>
@@ -40,7 +56,7 @@ export default function About() {
             </p>
             <p>
               That curiosity led me to software testing, and especially to{' '}
-              <span className="text-fg">game beta testing</span>. I believe developing software is not only about
+              <Highlight delay={0.5}>game beta testing</Highlight>. I believe developing software is not only about
               making it work, but also making sure it works correctly.
             </p>
           </Reveal>

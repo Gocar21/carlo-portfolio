@@ -51,6 +51,24 @@ function buildPoints() {
   return points
 }
 
+/** Faint background stars at fixed, seeded positions (same sky on every visit). */
+function buildStars(count = 120) {
+  let seed = 7
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  return Array.from({ length: count }, () => ({
+    x: rand(),
+    y: rand(),
+    size: 0.6 + rand() * 1.1,
+    alpha: 0.12 + rand() * 0.45,
+    speed: 0.0006 + rand() * 0.0016,
+    phase: rand() * Math.PI * 2,
+    warm: rand() < 0.18,
+  }))
+}
+
 function project(sinLat, cosLat, lonP, lat0, lon0) {
   const dl = lonP - lon0
   const cosDl = Math.cos(dl)
@@ -61,8 +79,16 @@ function project(sinLat, cosLat, lonP, lat0, lon0) {
   }
 }
 
-function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points }) {
+function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points, stars }) {
   ctx.clearRect(0, 0, w, h)
+
+  // Twinkling stars far behind everything
+  for (const star of stars) {
+    const twinkle = reduce ? 0.8 : 0.55 + 0.45 * Math.sin(t * star.speed + star.phase)
+    ctx.globalAlpha = star.alpha * twinkle
+    ctx.fillStyle = star.warm ? '#f8d9a8' : '#dff7f3'
+    ctx.fillRect(star.x * w, star.y * h, star.size, star.size)
+  }
   ctx.globalAlpha = 1
 
   // Atmosphere
@@ -167,6 +193,8 @@ function Globe({ geo, ready, onPin }) {
     const ctx = canvas.getContext('2d')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const points = buildPoints()
+    const stars = buildStars()
+    let scrollY = window.scrollY
     let raf = 0
     let running = false
     let spin = 0 // extra rotation from dragging (radians); eases back home on release
@@ -186,7 +214,7 @@ function Globe({ geo, ready, onPin }) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       }
       const sway = reduce ? 0 : Math.sin(t * 0.00018) * 7 * DEG
-      const pin = drawGlobe(ctx, { ...g, lon0: VIEW_LON + sway + spin, t, reduce, points })
+      const pin = drawGlobe(ctx, { ...g, lon0: VIEW_LON + sway + spin, t, reduce, points, stars })
       onPinRef.current?.(pin.px, pin.py, pin.visible)
     }
 
@@ -194,8 +222,12 @@ function Globe({ geo, ready, onPin }) {
     const loop = (t) => {
       const steps = last ? Math.min((t - last) / 16.7, 4) : 1 // frame-rate independent
       last = t
+      // Scrolling gives the globe a little turn too
+      const y = window.scrollY
+      const scrolled = y - scrollY
+      scrollY = y
       if (pointerX === null) {
-        spin += velocity * steps
+        spin += velocity * steps + scrolled * 0.0024
         velocity *= 0.93 ** steps
         if (Math.abs(velocity) < 0.002) spin *= 0.97 ** steps // drift back to home
       }
@@ -205,6 +237,7 @@ function Globe({ geo, ready, onPin }) {
     const start = () => {
       if (running || reduce) return
       running = true
+      scrollY = window.scrollY // ignore scrolling that happened while off-screen
       raf = requestAnimationFrame(loop)
     }
     const stop = () => {

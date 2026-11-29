@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import SplitText from './SplitText'
 import ScrambleText from './ScrambleText'
 
@@ -29,9 +30,28 @@ export function Eyebrow({ label, index, tone = 'text-accent', className = '' }) 
   )
 }
 
+/** A huge outlined section number that drifts behind the heading as you scroll. */
+export function SectionNumber({ index, className = '' }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 70, reduce ? 0 : -70])
+  return (
+    <motion.span
+      ref={ref}
+      aria-hidden="true"
+      style={{ y }}
+      className={`text-stroke-faint pointer-events-none absolute -z-10 font-display leading-none font-bold tracking-[-0.06em] text-transparent select-none ${className}`}
+    >
+      {index}
+    </motion.span>
+  )
+}
+
 /**
  * Consistent section header: eyebrow, a word-by-word revealed title
- * (words in *asterisks* get the gradient), and an optional intro.
+ * (words in *asterisks* get the gradient), an optional intro, and the big
+ * outlined section number behind it all.
  */
 export default function SectionHeading({
   id,
@@ -44,12 +64,13 @@ export default function SectionHeading({
 }) {
   return (
     <motion.div
-      className={`max-w-3xl ${spacing} ${className}`}
+      className={`relative isolate max-w-3xl ${spacing} ${className}`}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
     >
+      {index && <SectionNumber index={index} className="-top-16 -left-4 text-[9rem] sm:text-[12rem] md:-top-24 md:text-[15rem]" />}
       <Eyebrow label={label} index={index} className="mb-6" />
       <h2
         id={id}

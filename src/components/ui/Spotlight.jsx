@@ -1,4 +1,4 @@
-/** A surface with a soft glow that follows the pointer on hover. */
+/** A surface with a soft glow that follows the pointer on hover, and a border that lights up nearby. */
 export default function Spotlight({ as: Tag = 'div', className = '', children, ...rest }) {
   const handleMove = (event) => {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -7,7 +7,7 @@ export default function Spotlight({ as: Tag = 'div', className = '', children, .
   }
 
   return (
-    <Tag onPointerMove={handleMove} className={`spotlight ${className}`} {...rest}>
+    <Tag onPointerMove={handleMove} className={`spotlight glow-card ${className}`} {...rest}>
       {children}
     </Tag>
   )

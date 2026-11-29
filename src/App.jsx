@@ -27,6 +27,7 @@ import AchievementWatchers from './components/achievements/AchievementWatchers'
 import AmbientBackground from './components/AmbientBackground'
 import SectionRail from './components/SectionRail'
 import SoundEffects from './components/SoundEffects'
+import GlowTracker from './components/GlowTracker'
 
 export default function App() {
   return (
@@ -70,6 +71,7 @@ export default function App() {
             <AchievementWatchers />
             <SoundEffects />
             <Cursor />
+            <GlowTracker />
             {/* Film grain texture */}
             <div aria-hidden="true" className="grain pointer-events-none fixed inset-0 z-[150] opacity-[0.045]" />
           </BugHuntProvider>

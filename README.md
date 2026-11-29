@@ -59,21 +59,24 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 
 | Feature | Where | How to customize |
 | --- | --- | --- |
-| **Orbit hero** | Hero | `components/HeroOrbit.jsx`: a dotted globe pinned on your area (drag to spin; it drifts back home), glowing teal → amber rings with traveling lights, drifting specks and a coordinates callout that follows the pin. Layers shift with the cursor for depth. With a profile photo, your portrait takes the globe's place. |
-| **Featured work showcase** | Projects (desktop) | `components/projects/FeaturedWork.jsx`. The section pins while you scroll and each project takes the stage in turn (`01 / 04` counter, wipe transitions, progress buttons to jump). Phones get a stacking card deck, tablets and reduced motion a grid. |
+| **Orbit hero** | Hero | `components/HeroOrbit.jsx`: a dotted globe pinned on your area (drag to spin; it drifts back home), glowing teal → amber rings with traveling lights, twinkling stars, drifting specks and a coordinates callout that follows the pin. Layers shift with the cursor for depth, and scrolling gives the globe a turn. With a profile photo, your portrait takes the globe's place. |
+| **Featured work showcase** | Projects (desktop) | `components/projects/FeaturedWork.jsx`. The section pins while you scroll and each project takes the stage in turn (`01 / 04` counter, wipe transitions, progress buttons to jump). On the way in, the stage grows from a rounded card to full screen. Phones get a stacking card deck, tablets and reduced motion a grid. |
+| **Case-study panel** | "View project" anywhere | `components/projects/ProjectModal.jsx`. Slides in from the right (bottom sheet on phones) with the preview, numbered features and tech; previous/next buttons and the ← → keys move between projects. |
 | **Hanging ID badge** | Contact | `components/IdBadge.jsx`. Drops in when scrolled to; drag & throw (mouse), click/tap to flip; "Say hi" on the back jumps to the form. Text comes from `data/profile.js`. |
 | **Build / Break lens** | Between Projects and QA | `components/BuildBreak.jsx`. The cursor reveals the hidden "I BREAK SOFTWARE." layer; on touch it drifts and a tap reveals it. |
 | **Achievements** | Toasts + trophy case (Playground, footer, palette, terminal `achievements`) | List in `data/achievements.js`; unlock anywhere with `useAchievements().unlock('id')`. Saved in the visitor's browser. |
 | **Playground** | Bento grid section | `components/Playground.jsx`: terminal, Bug Smasher, Bug Hunt, Debug Mode, achievements, palette. |
 | **Interactive terminal** | Playground | Commands live in `components/Terminal.jsx` (`execute` switch). Typing skips the boot animation. Content comes from `src/data/`. |
-| **Horizontal learning journey** | Experience (desktop) | `components/Journey.jsx`. Vertical timeline on phones/tablets and for reduced motion. |
+| **Horizontal learning journey** | Experience (desktop) | `components/Journey.jsx`. A light travels along the timeline and lights up each stage it passes. Vertical timeline on phones/tablets and for reduced motion. |
 | Decoding labels, scroll-speed marquee, interactive footer letters | Headings, nav hover, below hero, footer | `hooks/useScramble.js`, `ui/ScrambleText.jsx`, `Marquee.jsx`, `Footer.jsx`. |
 | **Ambient section colors + cursor light** | Whole page | `components/AmbientBackground.jsx` (`SECTION_COLORS`). |
 | **Sound effects** (opt-in) | Speaker button in the header | `lib/sound.js` (synthesized, no audio files), `components/SoundEffects.jsx`. Off by default; the choice is remembered. |
 | **Section rail + back-to-top progress ring** | Right edge on wide screens (hidden on the hero) | `components/SectionRail.jsx`. |
 | **Button fill + rolling label, floating glass header, flipping logo** | Buttons, header | `ui/Button.jsx`, `Navbar.jsx`, styles in `index.css`. |
-| **Intro boot log + curtain panels** | Intro | `components/Preloader.jsx` (`BOOT_LOG`, `PANELS`). |
+| **Intro: orbit ring + iris reveal** | First visit per browser session | `components/Preloader.jsx` (`BOOT_LOG`, `DURATION`). A teal → amber ring fills while a boot log ticks by, then opens like an iris onto the site. |
 | **Cursor-proximity letters** | Footer wordmark | `hooks/useProximityWeight.js` (uses the variable Plus Jakarta Sans font). |
+| **Cursor-lit card borders** | Cards across the site | Add the `glow-card` class (plus a rounded corner class) to any card; `components/GlowTracker.jsx` feeds it the pointer position. |
+| **Big outlined section numbers, drawn underlines, rotating badge** | Section headings, About, Contact | `SectionNumber` in `ui/SectionHeading.jsx`, `Highlight` in `About.jsx`, `ui/RotatingBadge.jsx`. |
 | **Gradient headlines + sheen** | Hero, section titles | Wrap words in `*asterisks*` in a section title to give them the teal → amber gradient (`ui/SplitText.jsx`); `.text-gradient` / `.text-sheen` in `index.css`. |
 | **Self-typing code card** | About | `components/CodeCard.jsx`. |
 | **Data packets on the skill map** | Skills | `components/SkillMap.jsx`. |
@@ -88,9 +91,8 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | **Debug Mode easter egg** | Konami code ↑↑↓↓←→←→BA, terminal `debug`, palette | `components/DebugMode.jsx`. |
 | **Skill map** | Skills section (tablet & desktop) | Built automatically from `data/skills.js`; "used in" comes from project `tech` and journey `tags`. |
 | 3D card tilt, scroll progress bar | Project cards, top of page | Disabled automatically for "reduce motion" users. |
-| **Intro preloader** | First visit per browser session | `components/Preloader.jsx` (`DURATION`). |
 | **Smooth scrolling** (Lenis) | Desktop mouse/trackpad | `lib/smoothScroll.js`. Off on touch devices and for reduced motion. Add `data-lenis-prevent` to any element that needs its own inner scrolling. |
-| **Custom cursor** | Desktop | `components/Cursor.jsx`. Opt elements in with `data-cursor="view"` + `data-cursor-label="Open"`. |
+| **Custom cursor** | Desktop | `components/Cursor.jsx`: a ring with a small orbiting satellite (faster over links). Opt elements in with `data-cursor="view"` + `data-cursor-label="Open"`. |
 | **Marquee, scroll-lit statement, word reveals, count-up stats** | Below hero, About, all headings | `Marquee.jsx`, `ui/ScrollText.jsx`, `ui/SplitText.jsx`, `ui/CountUp.jsx`. |
 
 ## Connecting the contact form
@@ -118,13 +120,13 @@ src/
     Navbar  Hero  HeroOrbit  Marquee  About  CodeCard  Skills  SkillMap  Projects
     BuildBreak  TestingInterest  TestRunner  Playground  Terminal  Journey  Contact
     IdBadge  Footer  Preloader  Cursor  CommandPalette  DebugMode  ScrollProgress
-    AmbientBackground  SectionRail  SoundEffects
+    AmbientBackground  SectionRail  SoundEffects  GlowTracker
     achievements/  AchievementToast, TrophyCase, AchievementWatchers
     bughunt/       HiddenBug, BugHuntHud
     game/          BugSmasher
     projects/      FeaturedWork, ProjectCard, ProjectCover, ProjectModal
     ui/            Button, Container, Reveal, SectionHeading, SplitText, ScrambleText,
-                   ScrollText, CountUp, Magnetic, Spotlight, SocialIcon
+                   ScrollText, CountUp, Magnetic, Spotlight, SocialIcon, RotatingBadge
   context/      IntroContext, AchievementsContext, BugHuntContext
   data/         profile, skills, projects, journey, navigation, achievements
   hooks/        useActiveSection, useScramble, useClock, useMediaQuery, useWindowEvent, useSound, useProximityWeight

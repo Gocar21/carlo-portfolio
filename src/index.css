@@ -565,6 +565,40 @@ html {
   }
 }
 
+/* Cards whose border lights up teal → amber near the cursor (components/GlowTracker.jsx) */
+.glow-card {
+  position: relative;
+}
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    300px circle at var(--gx, -999px) var(--gy, -999px),
+    rgb(45 212 191 / 0.9),
+    rgb(245 163 59 / 0.35) 45%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* Cards that clip their content can't paint over their own border: draw the glow just inside it */
+.glow-card.overflow-hidden::after {
+  inset: 0;
+}
+
+/* Huge outlined section numbers behind headings */
+.text-stroke-faint {
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.07);
+}
+
 /* ---------- Hero orbit (components/HeroOrbit.jsx) ---------- */
 
 /* Glowing specks drifting around the orbit */

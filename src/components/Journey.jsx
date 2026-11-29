@@ -43,6 +43,22 @@ function Tags({ tags }) {
   )
 }
 
+/** A stage marker on the rail; it lights up when the traveling light reaches it. */
+function StageNode({ fill, railW, start, current = false, dashed = false }) {
+  const lit = useTransform(fill, (v) => (railW > 0 && v * railW >= start - 2 ? 1 : 0))
+  const borderColor = useTransform(lit, (on) => (on || current ? '#2dd4bf' : 'rgba(255,255,255,0.3)'))
+  const boxShadow = useTransform(lit, (on) => (on ? '0 0 14px 2px rgba(45,212,191,0.55)' : '0 0 0 0 rgba(45,212,191,0)'))
+  return (
+    <motion.span
+      aria-hidden="true"
+      className={`absolute -top-[1.85rem] left-0 size-3 rounded-full border-2 bg-ink transition-[border-color,box-shadow] duration-500 ${
+        dashed ? 'border-dashed' : ''
+      }`}
+      style={{ borderColor, boxShadow }}
+    />
+  )
+}
+
 /* ---------- Desktop: pinned, horizontally scrolling track ---------- */
 
 function HorizontalJourney() {
@@ -51,13 +67,20 @@ function HorizontalJourney() {
   const trackRef = useRef(null)
   const [distance, setDistance] = useState(0)
   const [padLeft, setPadLeft] = useState(32)
+  const [rail, setRail] = useState({ width: 0, starts: [] })
 
   // Measure how far the track must travel, and align it with the page grid
   useEffect(() => {
     const measure = () => {
       const c = containerRef.current
       if (c) setPadLeft(c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft))
-      if (trackRef.current) setDistance(Math.max(0, trackRef.current.offsetWidth - window.innerWidth))
+      const track = trackRef.current
+      if (track) {
+        setDistance(Math.max(0, track.offsetWidth - window.innerWidth))
+        const items = [...track.children].filter((el) => el.tagName === 'LI')
+        const origin = items[0]?.offsetLeft ?? 0
+        setRail({ width: track.offsetWidth - origin, starts: items.map((el) => el.offsetLeft - origin) })
+      }
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -79,6 +102,7 @@ function HorizontalJourney() {
   const numberX = useTransform(scrollYProgress, [0, 1], [24, -24])
   const fill = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 })
   const stage = useTransform(scrollYProgress, (v) => pad(Math.min(journey.length, Math.floor(v * journey.length) + 1)))
+  const cometX = useTransform(fill, (v) => v * rail.width)
 
   return (
     <section
@@ -108,17 +132,18 @@ function HorizontalJourney() {
             className="absolute -top-6 right-0 h-px origin-left bg-gradient-to-r from-accent/40 to-accent"
             style={{ left: padLeft, scaleX: fill }}
           />
+          {/* The traveling light */}
+          <motion.span
+            aria-hidden="true"
+            className="absolute -top-6 z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_14px_4px_rgb(45_212_191/0.8)]"
+            style={{ left: padLeft, x: cometX }}
+          />
 
           {journey.map((step, i) => (
             <li key={step.title} className="relative w-[24rem] shrink-0 xl:w-[26rem]">
-              <span
-                aria-hidden="true"
-                className={`absolute -top-[1.85rem] left-0 size-3 rounded-full border-2 bg-ink ${
-                  step.current ? 'border-accent' : 'border-white/30'
-                }`}
-              />
+              <StageNode fill={fill} railW={rail.width} start={rail.starts[i] ?? Infinity} current={step.current} />
               <article
-                className={`group flex h-[min(23rem,44vh)] flex-col rounded-2xl border p-8 transition-colors duration-300 ${
+                className={`glow-card group flex h-[min(23rem,44vh)] flex-col rounded-2xl border p-8 transition-colors duration-300 ${
                   step.current
                     ? 'border-accent/40 bg-accent/[0.06]'
                     : 'border-line bg-surface/50 hover:border-white/15'
@@ -144,7 +169,7 @@ function HorizontalJourney() {
           ))}
 
           <li className="relative w-[24rem] shrink-0">
-            <span aria-hidden="true" className="absolute -top-[1.85rem] left-0 size-3 rounded-full border-2 border-dashed border-accent bg-ink" />
+            <StageNode fill={fill} railW={rail.width} start={rail.starts[journey.length] ?? Infinity} current dashed />
             <a
               href="#contact"
               className="group flex h-[min(23rem,44vh)] flex-col justify-between rounded-2xl border border-dashed border-accent/40 p-8 transition-colors duration-300 hover:bg-accent/[0.06]"
@@ -184,6 +209,14 @@ function VerticalJourney() {
   const listRef = useRef(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 60%'] })
+  const [lineHeight, setLineHeight] = useState(0)
+  useEffect(() => {
+    const el = listRef.current
+    const ro = new ResizeObserver(() => setLineHeight(Math.max(0, el.offsetHeight - 16)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const cometY = useTransform(scrollYProgress, (v) => Math.min(1, Math.max(0, v)) * lineHeight)
 
   return (
     <section id="journey" aria-labelledby="journey-title" className="relative py-24 md:py-32">
@@ -199,6 +232,13 @@ function VerticalJourney() {
             className="absolute top-2 bottom-2 left-[11px] w-px origin-top bg-gradient-to-b from-accent to-accent/30"
             style={{ scaleY: reduceMotion ? 1 : scrollYProgress }}
           />
+          {!reduceMotion && (
+            <motion.span
+              aria-hidden="true"
+              className="absolute top-2 left-[11px] z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_3px_rgb(45_212_191/0.8)]"
+              style={{ y: cometY }}
+            />
+          )}
 
           {journey.map((step, i) => (
             <Reveal as="li" key={step.title} delay={0.04} className="relative pb-10 pl-12 last:pb-0 sm:pl-14">
@@ -210,7 +250,7 @@ function VerticalJourney() {
               >
                 <span className={`size-2 rounded-full ${step.current ? 'animate-pulse bg-accent' : 'bg-white/30'}`} />
               </span>
-              <div className="rounded-xl border border-transparent transition-colors sm:-m-4 sm:p-4 sm:hover:border-line sm:hover:bg-white/[0.02]">
+              <div className="glow-card rounded-xl border border-transparent transition-colors sm:-m-4 sm:p-4 sm:hover:border-line sm:hover:bg-white/[0.02]">
                 <div className="mb-2">
                   <StageMeta step={step} i={i} />
                 </div>

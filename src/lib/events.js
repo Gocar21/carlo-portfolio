@@ -23,6 +23,14 @@ export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/** Brings the contact form into view and puts the cursor in its first field. */
+export function focusContactForm() {
+  const form = document.getElementById('contact-form')
+  if (!form) return
+  if (!smoothScrollTo(form)) form.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+  setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), 750)
+}
+
 /** Smooth-scrolls to a section by id. Returns false if it doesn't exist. */
 export function scrollToSection(id) {
   const el = document.getElementById(id)

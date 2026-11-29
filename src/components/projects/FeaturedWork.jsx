@@ -3,6 +3,7 @@ import {
   AnimatePresence,
   motion,
   useInView,
+  useMotionTemplate,
   useMotionValueEvent,
   useScroll,
   useSpring,
@@ -192,6 +193,15 @@ export default function FeaturedWork({ items, onOpen, onActiveChange }) {
     onActiveChange?.(inView ? items[active] : null)
   }, [inView, active, items, onActiveChange])
 
+  // On the way in, the stage grows from a rounded card into a full-screen panel
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] })
+  const insetY = useTransform(enter, [0, 1], [9, 0])
+  const insetX = useTransform(enter, [0, 1], [5, 0])
+  const radius = useTransform(enter, [0, 1], [40, 0])
+  const panelClip = useMotionTemplate`inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${radius}px)`
+  const contentScale = useTransform(enter, [0, 1], [0.92, 1])
+  const contentOpacity = useTransform(enter, [0.15, 0.85], [0, 1])
+
   const jump = (i) => {
     const el = ref.current
     const top = el.getBoundingClientRect().top + window.scrollY
@@ -203,7 +213,21 @@ export default function FeaturedWork({ items, onOpen, onActiveChange }) {
 
   return (
     <div ref={ref} className="relative" style={{ height: `${count * 85 + 15}vh` }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+      <div className="sticky top-0 isolate flex h-[100svh] flex-col justify-center overflow-hidden">
+        {/* Stage panel */}
+        <motion.div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 border-y border-white/[0.06] bg-[#080d10]"
+          style={{ clipPath: panelClip }}
+        >
+          <div className="bg-dots absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+          <div
+            className="absolute inset-0 transition-[background] duration-700"
+            style={{ background: `radial-gradient(50% 45% at 72% 52%, ${project.accent}14, transparent 70%)` }}
+          />
+        </motion.div>
+
+        <motion.div style={{ scale: contentScale, opacity: contentOpacity }}>
         <Container size="wide" className="grid grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] items-center gap-14 pt-10 xl:gap-24">
           <div className="min-w-0">
             <p className="label-caps mb-9 flex items-center gap-4 text-fg/80">
@@ -262,6 +286,7 @@ export default function FeaturedWork({ items, onOpen, onActiveChange }) {
 
           <ShowcaseCard items={items} active={active} onOpen={onOpen} />
         </Container>
+        </motion.div>
 
         <Container size="wide" className="absolute inset-x-0 bottom-8">
           <ol className="flex items-center gap-5" aria-label="Projects">

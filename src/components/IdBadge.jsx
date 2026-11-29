@@ -4,7 +4,7 @@ import { ArrowRight, Check, RotateCw } from 'lucide-react'
 import { profile } from '../data/profile'
 import { useFancyPointer } from '../hooks/useMediaQuery'
 import { useAchievements } from '../context/AchievementsContext'
-import { smoothScrollTo } from '../lib/smoothScroll'
+import { focusContactForm } from '../lib/events'
 import { sfx } from '../lib/sound'
 
 /*
@@ -163,11 +163,7 @@ function Back({ hidden }) {
         tabIndex={hidden ? -1 : 0}
         onClick={(e) => {
           e.stopPropagation()
-          // Bring the contact form into view and put the cursor in the first field
-          const form = document.getElementById('contact-form')
-          if (!form) return
-          if (!smoothScrollTo(form)) form.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), 750)
+          focusContactForm()
         }}
         className="relative mt-auto inline-flex items-center justify-between rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-accent-hover"
       >

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
@@ -132,7 +133,15 @@ export default function Projects() {
         </Container>
       )}
 
-      <AnimatePresence>{selected && <ProjectModal key={selected.id} project={selected} onClose={close} />}</AnimatePresence>
+      {/* Rendered at the top level of the page so it sits above the header and side rail */}
+      {createPortal(
+        <AnimatePresence>
+          {selected && (
+            <ProjectModal key="project-dialog" project={selected} projects={projects} onNavigate={setSelected} onClose={close} />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </section>
   )
 }
