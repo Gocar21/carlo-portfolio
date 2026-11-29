@@ -1,6 +1,10 @@
 # Carlo V. Delos Santos: Portfolio
 
-Personal portfolio built with **React + Vite + Tailwind CSS v4 + Framer Motion + Lucide icons**.
+## 🌐 Live site: **[carlo-portfolio-wine.vercel.app](https://carlo-portfolio-wine.vercel.app)**
+
+[![Portfolio preview: click to open the live site](public/og-image.png)](https://carlo-portfolio-wine.vercel.app)
+
+Personal portfolio built with **React + Vite + Tailwind CSS v4 + Framer Motion + Lucide icons**, hosted on **Vercel**.
 
 ## Run it locally (VS Code)
 
