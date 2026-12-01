@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useAchievements } from '../../context/AchievementsContext'
 import { useIntro } from '../../context/IntroContext'
+import { EVENTS } from '../../lib/events'
 
 // Sections a visitor needs to see for the "Explorer" achievement
 const EXPLORE_IDS = ['home', 'about', 'skills', 'projects', 'testing', 'playground', 'journey', 'contact']
@@ -46,11 +47,17 @@ export default function AchievementWatchers() {
       },
       { rootMargin: '-35% 0px -35% 0px' },
     )
-    EXPLORE_IDS.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
+    const observeAll = () =>
+      EXPLORE_IDS.forEach((id) => {
+        const el = document.getElementById(id)
+        if (el) observer.observe(el)
+      })
+    observeAll()
+    window.addEventListener(EVENTS.sectionsReady, observeAll)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener(EVENTS.sectionsReady, observeAll)
+    }
   }, [unlock])
 
   // Easter egg: the browser tab calls you back when you switch away

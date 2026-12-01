@@ -75,7 +75,7 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | **Sound effects** (opt-in) | Speaker button in the header | `lib/sound.js` (synthesized, no audio files), `components/SoundEffects.jsx`. Off by default; the choice is remembered. |
 | **Section rail + back-to-top progress ring** | Right edge on wide screens (hidden on the hero) | `components/SectionRail.jsx`. |
 | **Button fill + rolling label, floating glass header, flipping logo** | Buttons, header | `ui/Button.jsx`, `Navbar.jsx`, styles in `index.css`. |
-| **Intro: orbit ring + iris reveal** | First visit per browser session | `components/Preloader.jsx` (`BOOT_LOG`, `DURATION`). A teal → amber ring fills while a boot log ticks by (about a second), then opens like an iris onto the site. Any click, key press or scroll skips it. |
+| **Intro: orbit ring + iris reveal** | First visit per browser session, on computers (phones and tablets go straight to the content) | `components/Preloader.jsx` (`BOOT_LOG`, `DURATION`). A teal → amber ring fills while a boot log ticks by (about a second), then opens like an iris onto the site. Any click, key press or scroll skips it. |
 | **Cursor-proximity letters** | Footer wordmark | `hooks/useProximityWeight.js` (uses the variable Plus Jakarta Sans font). |
 | **Cursor-lit card borders** | Cards across the site | Add the `glow-card` class (plus a rounded corner class) to any card; `components/GlowTracker.jsx` feeds it the pointer position. |
 | **Big outlined section numbers, drawn underlines, rotating badge** | Section headings, About, Contact | `SectionNumber` in `ui/SectionHeading.jsx`, `Highlight` in `About.jsx`, `ui/RotatingBadge.jsx`. |
@@ -122,7 +122,7 @@ src/
     Navbar  Hero  HeroOrbit  Marquee  About  CodeCard  Skills  SkillMap  Projects
     BuildBreak  TestingInterest  TestRunner  Playground  Terminal  Journey  Contact
     IdBadge  Footer  Preloader  Cursor  CommandPalette  DebugMode  ScrollProgress
-    AmbientBackground  SectionRail  SoundEffects  GlowTracker
+    AmbientBackground  SectionRail  SoundEffects  GlowTracker  OffscreenPauser
     achievements/  AchievementToast, TrophyCase, AchievementWatchers
     bughunt/       HiddenBug, BugHuntHud
     game/          BugSmasher
@@ -132,11 +132,20 @@ src/
   context/      IntroContext, AchievementsContext, BugHuntContext
   data/         profile, skills, projects, journey, navigation, achievements
   hooks/        useActiveSection, useScramble, useClock, useMediaQuery, useWindowEvent, useSound, useProximityWeight
-  lib/          events (cross-component events), smoothScroll (Lenis), sound (sound effects)
+  lib/          events (cross-component events), smoothScroll (Lenis), sound (sound effects), platform
   assets/       your photo and screenshots
-  App.jsx  main.jsx  index.css (theme colors + fonts in @theme)
+  App.jsx       app shell: header, hero and the systems that run everywhere
+  PageRest.jsx  everything below the hero (loaded as a second file, see Performance)
+  main.jsx  index.css (theme colors + fonts in @theme)
 ```
 
 **Theme:** colors and fonts are defined once in `src/index.css` under `@theme`: a deep blue-black background, teal `--color-accent` and warm amber `--color-warm`, with Plus Jakarta Sans for headings. Change `--color-accent` to restyle the whole site.
 
-**Accessibility:** semantic landmarks, skip link, keyboard-friendly menu and dialog (Esc closes, focus is trapped and restored), labelled form fields with inline errors, and all motion respects the OS "reduce motion" setting.
+**Accessibility:** semantic landmarks, skip link, keyboard-friendly menu and dialog (Esc closes, focus is trapped and restored), labelled form fields with inline errors, visible focus on everything you can tab to, and all motion respects the OS "reduce motion" setting. The axe accessibility checker reports no issues at phone, tablet and desktop sizes, and Lighthouse scores 100 for Accessibility, Best Practices and SEO.
+
+**Performance:**
+- Fonts (Inter, Plus Jakarta Sans, JetBrains Mono) are self-hosted variable fonts from `@fontsource-variable`, so there's no render-blocking request to Google.
+- The page loads in two parts: `App.jsx` (header + hero) shows first, while `src/PageRest.jsx` (everything below) downloads in parallel (a `modulepreload` link is added at build time in `vite.config.js`) and mounts section by section so slower phones stay responsive.
+- The hero entrance is plain CSS (`.hero-in`, `.hero-rise` in `index.css`), so it plays smoothly while the page is still loading.
+- Decorative loops (border beams, sheen, glitch, the hero orbit) pause while off screen (`components/OffscreenPauser.jsx`), and the globe draws at 30 fps on touch devices.
+- The skill map and the project case-study panel are downloaded only when first opened.

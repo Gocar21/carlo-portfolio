@@ -10,18 +10,11 @@ import { profile } from '../data/profile'
 import { useIntro } from '../context/IntroContext'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 
-const EASE = [0.22, 1, 0.36, 1]
 const TAGS = ['Code', 'Test', 'Debug']
 
-const fade = {
-  hidden: { opacity: 0, y: 16, filter: 'blur(6px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: { duration: 0.9, ease: EASE } },
-}
-// Headline lines slide up out of a mask
-const rise = {
-  hidden: { y: '108%' },
-  show: { y: '0%', transition: { duration: 1.1, ease: EASE } },
-}
+// The entrance runs as CSS animations (.hero-in / .hero-rise / .hero-line in index.css):
+// they keep playing smoothly even while a slower phone is still busy loading the page.
+const delay = (seconds) => ({ '--d': `${seconds}s` })
 
 /** "——— CODE / TEST / DEBUG" (each word decodes on hover), with a bug hiding after "Debug". */
 function Tagline({ ready }) {
@@ -59,7 +52,6 @@ function LongArrow({ className = '' }) {
 
 export default function Hero() {
   const { done: ready } = useIntro()
-  const state = ready ? 'show' : 'hidden'
   const sectionRef = useRef(null)
   const reduce = useReducedMotion()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -76,7 +68,7 @@ export default function Hero() {
       ref={sectionRef}
       id="home"
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden lg:min-h-[100svh]"
+      className={`relative isolate overflow-hidden lg:min-h-[100svh] ${ready ? 'hero-ready' : ''}`}
     >
       {/* Soft light behind the orbit + fade into the next section */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -108,62 +100,54 @@ export default function Hero() {
         <motion.div
           className="pointer-events-auto relative z-10 max-w-[42rem] min-w-0 self-start"
           style={{ y: textY, opacity: textOpacity }}
-          initial="hidden"
-          animate={state}
-          variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}
         >
           {profile.status && (
-            <motion.p variants={fade} className="mb-8 inline-flex items-center gap-2.5 text-[13px] text-fg/80 lg:hidden">
+            <p style={delay(0.05)} className="hero-in mb-8 inline-flex items-center gap-2.5 text-[13px] text-fg/80 lg:hidden">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
                 <span className="relative inline-flex size-2 rounded-full bg-accent" />
               </span>
               {profile.status}
-            </motion.p>
+            </p>
           )}
 
           <h1 id="hero-title" className="font-display font-bold text-fg">
-            <motion.span
-              variants={fade}
-              className="label-caps mb-6 flex items-center gap-5 text-[11px] tracking-[0.2em] text-fg/90 sm:mb-7 sm:text-xs sm:tracking-[0.32em]"
+            <span
+              style={delay(0.1)}
+              className="hero-in label-caps mb-6 flex items-center gap-5 text-[11px] tracking-[0.2em] text-fg/90 sm:mb-7 sm:text-xs sm:tracking-[0.32em]"
             >
               Hello, I'm {profile.name}
-              <motion.span
-                aria-hidden="true"
-                className="hidden h-px w-14 origin-left bg-white/30 sm:block sm:w-20"
-                variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 1.2, ease: EASE, delay: 0.35 } } }}
-              />
-            </motion.span>
+              <span aria-hidden="true" style={delay(0.45)} className="hero-line hidden h-px w-14 bg-white/30 sm:block sm:w-20" />
+            </span>
             <span className="sr-only">: </span>
             <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <motion.span
-                variants={rise}
-                className="block text-[2.3rem] leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[2.85rem] xl:text-[3.75rem] 2xl:text-[4.25rem]"
+              <span
+                style={delay(0.2)}
+                className="hero-rise block text-[2.3rem] leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[2.85rem] xl:text-[3.75rem] 2xl:text-[4.25rem]"
               >
                 Aspiring Developer
-              </motion.span>
+              </span>
             </span>
             <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <motion.span
-                variants={rise}
-                className="text-sheen inline-block pr-[0.05em] text-[2.3rem] leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[2.85rem] xl:text-[3.75rem] 2xl:text-[4.25rem]"
-              >
-                &amp; QA Enthusiast
-              </motion.span>
+              <span style={delay(0.32)} className="hero-rise inline-block">
+                <span className="text-sheen inline-block pr-[0.05em] text-[2.3rem] leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[2.85rem] xl:text-[3.75rem] 2xl:text-[4.25rem]">
+                  &amp; QA Enthusiast
+                </span>
+              </span>
             </span>
           </h1>
 
-          <motion.p
-            variants={fade}
-            className="mt-7 max-w-[30rem] text-[17px] leading-[1.7] font-light text-pretty text-muted sm:text-lg lg:max-w-[26rem] xl:max-w-[30rem]"
+          <p
+            style={delay(0.45)}
+            className="hero-in mt-7 max-w-[30rem] text-[17px] leading-[1.7] font-light text-pretty text-muted sm:text-lg lg:max-w-[26rem] xl:max-w-[30rem]"
           >
             <span className="text-fg/90">Building, testing, and exploring digital experiences.</span> I'm an IT student
             passionate about software development and quality assurance, turning ideas into working applications and
             finding ways to make software better.
-          </motion.p>
+          </p>
 
           {/* The essentials, for anyone skimming */}
-          <motion.ul variants={fade} aria-label="Quick facts" className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-[13px] text-fg/75">
+          <ul style={delay(0.55)} aria-label="Quick facts" className="hero-in mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-[13px] text-fg/75">
             <li className="inline-flex items-center gap-2">
               <GraduationCap className="size-4 shrink-0 text-accent" aria-hidden="true" />
               BSIT student · {profile.school}
@@ -172,9 +156,9 @@ export default function Hero() {
               <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
               {profile.location}
             </li>
-          </motion.ul>
+          </ul>
 
-          <motion.div variants={fade} className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
+          <div style={delay(0.65)} className="hero-in mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
             <a href="#projects" className="group inline-flex items-center gap-5">
               <Magnetic strength={0.4}>
                 <span className="relative grid size-14 place-items-center rounded-full border border-accent/80 text-accent transition-[background-color,color,box-shadow] duration-300 group-hover:bg-accent group-hover:text-ink group-hover:shadow-[0_0_40px_-6px_rgb(45_212_191/0.75)]">
@@ -200,7 +184,7 @@ export default function Hero() {
                 Download CV
               </a>
             )}
-          </motion.div>
+          </div>
         </motion.div>
 
         {/* Phones and tablets: the orbit sits below the text */}

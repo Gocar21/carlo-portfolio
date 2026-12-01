@@ -2,6 +2,7 @@ import { useId, useRef } from 'react'
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -19,11 +20,13 @@ export default function RotatingBadge({ text, label, onClick, className = '' }) 
   const rotate = useMotionValue(0)
   const speed = useRef(14) // degrees per second
   const hovered = useRef(false)
+  const ref = useRef(null)
+  const inView = useInView(ref)
   const { scrollY } = useScroll()
   const velocity = useVelocity(scrollY)
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return
+    if (reduce || !inView) return
     const target = (hovered.current ? 80 : 14) + Math.min(220, Math.abs(velocity.get()) * 0.06)
     speed.current += (target - speed.current) * 0.06
     rotate.set((rotate.get() + (speed.current * delta) / 1000) % 360)
@@ -31,6 +34,7 @@ export default function RotatingBadge({ text, label, onClick, className = '' }) 
 
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       onPointerEnter={() => (hovered.current = true)}

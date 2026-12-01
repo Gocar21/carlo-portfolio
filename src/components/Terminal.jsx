@@ -374,7 +374,7 @@ export default function Terminal({ ready = true, className = '', logClassName = 
           ))}
         </div>
 
-        <label className="mt-1 flex items-center gap-2">
+        <label className="-mx-2 mt-1 flex items-center gap-2 rounded-md px-2 py-0.5 ring-accent/50 has-[:focus-visible]:bg-white/[0.03] has-[:focus-visible]:ring-1">
           <span className="shrink-0 select-none">
             <span className="text-ok">➜</span> <span className="text-accent">~</span>
           </span>

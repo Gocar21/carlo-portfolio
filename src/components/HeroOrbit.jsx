@@ -45,7 +45,13 @@ function buildPoints() {
       const o = ((k / ring) * 360 - 180 + offset) * DEG
       const cosD = Math.sin(a) * Math.sin(HOME.lat) + Math.cos(a) * Math.cos(HOME.lat) * Math.cos(o - HOME.lon)
       const dist = Math.acos(Math.min(1, Math.max(-1, cosD)))
-      points.push({ sinLat: Math.sin(a), cosLat: Math.cos(a), lon: o, near: Math.max(0, 1 - dist / (15 * DEG)) })
+      points.push({
+        sinLat: Math.sin(a),
+        cosLat: Math.cos(a),
+        sinLon: Math.sin(o),
+        cosLon: Math.cos(o),
+        near: Math.max(0, 1 - dist / (15 * DEG)),
+      })
     }
   }
   return points
@@ -79,7 +85,60 @@ function project(sinLat, cosLat, lonP, lat0, lon0) {
   }
 }
 
-function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points, stars }) {
+const SIN_V = Math.sin(VIEW_LAT)
+const COS_V = Math.cos(VIEW_LAT)
+const COLORS = [...BUCKETS, '#cfd8da'] // the last one is the neutral, unlit color
+const ALPHA_LEVELS = 12
+
+/** The parts that never move (halo, body, rim light), drawn once into two layers. */
+function drawStaticLayers({ w, h, cx, cy, R }, dpr) {
+  const layer = () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(w * dpr)
+    canvas.height = Math.round(h * dpr)
+    const c = canvas.getContext('2d')
+    c.setTransform(dpr, 0, 0, dpr, 0, 0)
+    return [canvas, c]
+  }
+
+  const [under, u] = layer()
+  // Atmosphere
+  const halo = u.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.5)
+  halo.addColorStop(0, 'rgba(45,212,191,0.11)')
+  halo.addColorStop(1, 'rgba(45,212,191,0)')
+  u.fillStyle = halo
+  u.beginPath()
+  u.arc(cx, cy, R * 1.5, 0, Math.PI * 2)
+  u.fill()
+  // Body (opaque, so it hides the back half of the rings)
+  const body = u.createRadialGradient(cx - R * 0.45, cy - R * 0.4, R * 0.05, cx, cy, R)
+  body.addColorStop(0, '#123634')
+  body.addColorStop(0.55, '#08141a')
+  body.addColorStop(1, '#06090b')
+  u.fillStyle = body
+  u.beginPath()
+  u.arc(cx, cy, R, 0, Math.PI * 2)
+  u.fill()
+
+  const [over, o] = layer()
+  // Rim light: teal on the left limb, amber on the right
+  o.globalAlpha = 0.85
+  o.lineWidth = 1.3
+  o.lineCap = 'round'
+  o.shadowBlur = 22
+  o.strokeStyle = o.shadowColor = 'rgba(45,212,191,0.75)'
+  o.beginPath()
+  o.arc(cx, cy, R, Math.PI * 0.62, Math.PI * 1.38)
+  o.stroke()
+  o.strokeStyle = o.shadowColor = 'rgba(245,163,59,0.7)'
+  o.beginPath()
+  o.arc(cx, cy, R, -Math.PI * 0.32, Math.PI * 0.3)
+  o.stroke()
+
+  return { under, over }
+}
+
+function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points, stars, layers, groups }) {
   ctx.clearRect(0, 0, w, h)
 
   // Twinkling stars far behind everything
@@ -90,60 +149,41 @@ function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points, stars }) {
     ctx.fillRect(star.x * w, star.y * h, star.size, star.size)
   }
   ctx.globalAlpha = 1
+  ctx.drawImage(layers.under, 0, 0, w, h)
 
-  // Atmosphere
-  const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.5)
-  halo.addColorStop(0, 'rgba(45,212,191,0.11)')
-  halo.addColorStop(1, 'rgba(45,212,191,0)')
-  ctx.fillStyle = halo
-  ctx.beginPath()
-  ctx.arc(cx, cy, R * 1.5, 0, Math.PI * 2)
-  ctx.fill()
-
-  // Body (opaque, so it hides the back half of the rings)
-  const body = ctx.createRadialGradient(cx - R * 0.45, cy - R * 0.4, R * 0.05, cx, cy, R)
-  body.addColorStop(0, '#123634')
-  body.addColorStop(0.55, '#08141a')
-  body.addColorStop(1, '#06090b')
-  ctx.fillStyle = body
-  ctx.beginPath()
-  ctx.arc(cx, cy, R, 0, Math.PI * 2)
-  ctx.fill()
-
-  // Dots, lit by the two lights (brighter toward the rim, like the light in a portrait)
+  // Dots, lit by the two lights (brighter toward the rim, like the light in a portrait).
+  // They're sorted into color × brightness groups so each group is drawn with a single fill.
+  const sinL0 = Math.sin(lon0)
+  const cosL0 = Math.cos(lon0)
+  for (const g of groups) g.length = 0
   for (const p of points) {
-    const { x, y, z } = project(p.sinLat, p.cosLat, p.lon, VIEW_LAT, lon0)
+    const cosDl = p.cosLon * cosL0 + p.sinLon * sinL0
+    const z = SIN_V * p.sinLat + COS_V * p.cosLat * cosDl
     if (z < 0.02) continue
+    const x = p.cosLat * (p.sinLon * cosL0 - p.cosLon * sinL0)
+    const y = COS_V * p.sinLat - SIN_V * p.cosLat * cosDl
     const d1 = Math.max(0, x * L1[0] + y * L1[1] + z * L1[2])
-    const fresnel = (1 - z) ** 1.5
+    const rim = 1 - z
+    const fresnel = rim * Math.sqrt(rim)
     const d2 = Math.max(0, x * L2[0] + y * L2[1] + z * L2[2]) * (0.55 + 0.9 * fresnel)
     const light = d1 * 0.9 + d2
-    let alpha = 0.09 + light * 1.05 + p.near * 0.6
-    let color
-    if (p.near > 0.05) color = BUCKETS[0]
-    else if (light < 0.08) color = '#cfd8da'
-    else color = BUCKETS[Math.min(7, Math.round((d2 / light) * 7))]
-    if (alpha > 0.95) alpha = 0.95
-    const s = 1.3 + z * 0.9 + p.near * 1.3
-    ctx.globalAlpha = alpha
-    ctx.fillStyle = color
-    ctx.fillRect(cx + x * R - s / 2, cy - y * R - s / 2, s, s)
+    const alpha = Math.min(0.95, 0.09 + light * 1.05 + p.near * 0.6)
+    const color = p.near > 0.05 ? 0 : light < 0.08 ? 8 : Math.min(7, Math.round((d2 / light) * 7))
+    const level = Math.round((alpha / 0.95) * (ALPHA_LEVELS - 1))
+    const size = 1.3 + z * 0.9 + p.near * 1.3
+    groups[color * ALPHA_LEVELS + level].push(cx + x * R - size / 2, cy - y * R - size / 2, size)
   }
-
-  // Rim light: teal on the left limb, amber on the right
-  ctx.globalAlpha = 0.85
-  ctx.lineWidth = 1.3
-  ctx.lineCap = 'round'
-  ctx.shadowBlur = 22
-  ctx.strokeStyle = ctx.shadowColor = 'rgba(45,212,191,0.75)'
-  ctx.beginPath()
-  ctx.arc(cx, cy, R, Math.PI * 0.62, Math.PI * 1.38)
-  ctx.stroke()
-  ctx.strokeStyle = ctx.shadowColor = 'rgba(245,163,59,0.7)'
-  ctx.beginPath()
-  ctx.arc(cx, cy, R, -Math.PI * 0.32, Math.PI * 0.3)
-  ctx.stroke()
-  ctx.shadowBlur = 0
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i]
+    if (!g.length) continue
+    ctx.globalAlpha = Math.max(0.04, ((i % ALPHA_LEVELS) / (ALPHA_LEVELS - 1)) * 0.95)
+    ctx.fillStyle = COLORS[Math.floor(i / ALPHA_LEVELS)]
+    ctx.beginPath()
+    for (let k = 0; k < g.length; k += 3) ctx.rect(g[k], g[k + 1], g[k + 2], g[k + 2])
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+  ctx.drawImage(layers.over, 0, 0, w, h)
 
   // Home pin with a pulse
   const hp = project(Math.sin(HOME.lat), Math.cos(HOME.lat), HOME.lon, VIEW_LAT, lon0)
@@ -151,7 +191,6 @@ function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points, stars }) {
   const py = cy - hp.y * R
   if (hp.z > 0.02) {
     const phase = reduce ? 0.45 : (t % 2200) / 2200
-    ctx.globalAlpha = 1
     ctx.strokeStyle = `rgba(45,212,191,${0.9 * (1 - phase)})`
     ctx.lineWidth = 1.4
     ctx.beginPath()
@@ -207,25 +246,34 @@ function Globe({ geo, ready, onPin }) {
     let velocity = 0
     let pointerX = null
     let lastSize = ''
+    let layers = null
+    const groups = Array.from({ length: COLORS.length * ALPHA_LEVELS }, () => [])
+    // Touch devices draw at 30 fps (the motion is slow, so it looks the same and saves battery)
+    const coarse = window.matchMedia('(pointer: coarse)').matches
 
     const frame = (t) => {
       const g = geoRef.current
       if (!g.w) return
-      const size = `${g.w}x${g.h}`
+      const size = `${g.w}x${g.h}x${g.R}x${g.cx}x${g.cy}`
       if (size !== lastSize) {
         lastSize = size
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
         canvas.width = Math.round(g.w * dpr)
         canvas.height = Math.round(g.h * dpr)
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        layers = drawStaticLayers(g, dpr)
       }
       const sway = reduce ? 0 : Math.sin(t * 0.00018) * 7 * DEG
-      const pin = drawGlobe(ctx, { ...g, lon0: VIEW_LON + sway + spin, t, reduce, points, stars })
+      const pin = drawGlobe(ctx, { ...g, lon0: VIEW_LON + sway + spin, t, reduce, points, stars, layers, groups })
       onPinRef.current?.(pin.px, pin.py, pin.visible)
     }
 
     let last = 0
     const loop = (t) => {
+      if (coarse && pointerX === null && last && t - last < 30) {
+        raf = requestAnimationFrame(loop)
+        return
+      }
       const steps = last ? Math.min((t - last) / 16.7, 4) : 1 // frame-rate independent
       last = t
       // Scrolling gives the globe a little turn too
@@ -644,7 +692,7 @@ export default function HeroOrbit({ ready = true, scrollProgress, layout = 'side
   const ringLayer = { ...mid, rotate: ringRotate, transformOrigin: `${geo.cx}px ${geo.cy}px` }
 
   return (
-    <div ref={boxRef} className={`select-none ${className}`}>
+    <div ref={boxRef} data-pause-offscreen className={`select-none ${className}`}>
       {w > 0 && (
         <>
           <motion.div className="absolute inset-0" style={ringLayer}>

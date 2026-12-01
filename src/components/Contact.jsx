@@ -90,7 +90,7 @@ function Field({ id, label, error, as = 'input', ...props }) {
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={describedBy}
           className={[
-            'peer w-full rounded-lg border bg-ink/60 px-4 text-[15px] text-fg transition-[border-color,box-shadow] outline-none focus:ring-4',
+            'peer w-full rounded-lg border bg-ink/60 px-4 text-base text-fg transition-[border-color,box-shadow] outline-none focus:ring-4 sm:text-[15px]',
             isArea ? 'min-h-36 resize-y pt-7 pb-3' : 'h-14 pt-5',
             error
               ? 'border-bug/60 focus:border-bug focus:ring-bug/15'
@@ -102,7 +102,7 @@ function Field({ id, label, error, as = 'input', ...props }) {
         <label
           htmlFor={id}
           className={[
-            'pointer-events-none absolute left-4 text-[15px] text-dim transition-all duration-200',
+            'pointer-events-none absolute left-4 text-base text-dim transition-all duration-200 sm:text-[15px]',
             isArea ? 'top-4' : 'top-1/2 -translate-y-1/2',
             'peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:tracking-wide',
             'peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:tracking-wide',

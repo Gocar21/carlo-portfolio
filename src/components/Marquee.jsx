@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -35,9 +36,11 @@ function VelocityRow({ children, baseVelocity, skew = true }) {
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`)
   const direction = useRef(1)
   const hovered = useRef(false)
+  const rowRef = useRef(null)
+  const inView = useInView(rowRef)
 
   useAnimationFrame((_, delta) => {
-    if (reduce || hovered.current) return
+    if (reduce || hovered.current || !inView) return
     let moveBy = direction.current * baseVelocity * (delta / 1000)
     if (velocityFactor.get() < 0) direction.current = -1
     else if (velocityFactor.get() > 0) direction.current = 1
@@ -47,6 +50,7 @@ function VelocityRow({ children, baseVelocity, skew = true }) {
 
   return (
     <div
+      ref={rowRef}
       className="overflow-hidden"
       onPointerEnter={() => (hovered.current = true)}
       onPointerLeave={() => (hovered.current = false)}

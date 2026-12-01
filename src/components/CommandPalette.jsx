@@ -8,8 +8,7 @@ import { useBugHunt } from '../context/BugHuntContext'
 import { useAchievements } from '../context/AchievementsContext'
 import { EVENTS, emit, scrollToSection } from '../lib/events'
 import { useWindowEvent } from '../hooks/useWindowEvent'
-
-export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+import { isMac } from '../lib/platform'
 
 /** Ctrl/⌘ + K quick launcher for navigation and actions. */
 export default function CommandPalette() {

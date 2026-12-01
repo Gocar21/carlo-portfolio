@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { IntroProvider } from './context/IntroContext'
 import { AchievementsProvider } from './context/AchievementsContext'
@@ -7,27 +8,19 @@ import Cursor from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import Marquee from './components/Marquee'
-import About from './components/About'
-import Skills from './components/Skills'
-import Projects from './components/Projects'
-import BuildBreak from './components/BuildBreak'
-import TestingInterest from './components/TestingInterest'
-import Playground from './components/Playground'
-import Journey from './components/Journey'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import CommandPalette from './components/CommandPalette'
-import BugHuntHud from './components/bughunt/BugHuntHud'
-import BugSmasher from './components/game/BugSmasher'
-import DebugMode from './components/DebugMode'
 import AchievementToast from './components/achievements/AchievementToast'
-import TrophyCase from './components/achievements/TrophyCase'
 import AchievementWatchers from './components/achievements/AchievementWatchers'
 import AmbientBackground from './components/AmbientBackground'
 import SectionRail from './components/SectionRail'
 import SoundEffects from './components/SoundEffects'
 import GlowTracker from './components/GlowTracker'
+import OffscreenPauser from './components/OffscreenPauser'
+
+// The rest of the page is a separate file that downloads alongside this one (see
+// vite.config.js), so the hero can show up first.
+const loadRest = () => import('./PageRest')
+const MainSections = lazy(() => loadRest().then((m) => ({ default: m.MainSections })))
+const PageEnd = lazy(() => loadRest().then((m) => ({ default: m.PageEnd })))
 
 export default function App() {
   return (
@@ -49,29 +42,21 @@ export default function App() {
             <SectionRail />
             <main id="main">
               <Hero />
-              <Marquee />
-              <About />
-              <Skills />
-              <Projects />
-              <BuildBreak />
-              <TestingInterest />
-              <Playground />
-              <Journey />
-              <Contact />
+              <Suspense fallback={<div aria-hidden="true" className="min-h-screen" />}>
+                <MainSections />
+              </Suspense>
             </main>
-            <Footer />
+            <Suspense fallback={null}>
+              <PageEnd />
+            </Suspense>
 
-            {/* Overlays & systems */}
-            <CommandPalette />
-            <BugHuntHud />
-            <BugSmasher />
-            <DebugMode />
-            <TrophyCase />
+            {/* Systems */}
             <AchievementToast />
             <AchievementWatchers />
             <SoundEffects />
             <Cursor />
             <GlowTracker />
+            <OffscreenPauser />
             {/* Film grain texture */}
             <div aria-hidden="true" className="grain pointer-events-none fixed inset-0 z-[150] opacity-[0.045]" />
           </BugHuntProvider>

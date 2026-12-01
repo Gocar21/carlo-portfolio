@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { EVENTS } from '../lib/events'
 
 /**
  * Returns the id of the section currently in the middle of the viewport.
@@ -10,8 +11,6 @@ export function useActiveSection(ids) {
 
   useEffect(() => {
     const sectionIds = key.split('|')
-    const elements = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -20,7 +19,14 @@ export function useActiveSection(ids) {
       },
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    elements.forEach((el) => observer.observe(el))
+    // Sections below the hero load a moment later, so look again when they arrive
+    const observeAll = () =>
+      sectionIds.forEach((id) => {
+        const el = document.getElementById(id)
+        if (el) observer.observe(el)
+      })
+    observeAll()
+    window.addEventListener(EVENTS.sectionsReady, observeAll)
 
     // The last section may never reach the middle of the screen,
     // so mark it active once the page is scrolled to the bottom.
@@ -32,6 +38,7 @@ export function useActiveSection(ids) {
 
     return () => {
       observer.disconnect()
+      window.removeEventListener(EVENTS.sectionsReady, observeAll)
       window.removeEventListener('scroll', onScroll)
     }
   }, [key])

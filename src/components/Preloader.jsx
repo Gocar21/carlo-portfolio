@@ -25,6 +25,8 @@ const BOOT_LOG = [
 function shouldShow() {
   try {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    // Phones and tablets go straight to the content (faster first impression)
+    if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) return false
     return !sessionStorage.getItem(SEEN_KEY)
   } catch {
     return true
@@ -36,7 +38,8 @@ const fmt = (v, pos, neg) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? pos : neg}`
 /**
  * Intro: a teal → amber orbit ring fills up while the counter runs and a boot
  * log ticks by. Then the ring opens like an iris and the site appears through
- * it. Shown once per visit; skipped for reduced motion. Any click, key press or
+ * it. Shown once per visit on computers; skipped on phones/tablets and for reduced
+ * motion. Any click, key press or
  * scroll skips straight to the reveal.
  */
 export default function Preloader() {

@@ -13,6 +13,7 @@ export const EVENTS = {
   openAchievements: 'portfolio:open-achievements',
   debugChanged: 'portfolio:debug-changed', // detail: boolean
   gameOver: 'portfolio:game-over', // detail: { score }
+  sectionsReady: 'portfolio:sections-ready', // the sections below the hero have mounted
 }
 
 export function emit(name, detail) {

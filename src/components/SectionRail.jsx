@@ -17,7 +17,7 @@ export default function SectionRail() {
 
   return (
     <nav
-      aria-label="Sections"
+      aria-hidden="true"
       className={`fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 transition-opacity duration-700 xl:flex ${
         done && active !== 'home' ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
@@ -29,6 +29,7 @@ export default function SectionRail() {
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
+                tabIndex={-1}
                 aria-label={item.label}
                 aria-current={isActive ? 'true' : undefined}
                 className="group flex items-center gap-3 py-1.5"
@@ -54,6 +55,7 @@ export default function SectionRail() {
       <a
         href="#home"
         aria-label="Back to top"
+        tabIndex={-1}
         className="group relative grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-fg"
       >
         <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
