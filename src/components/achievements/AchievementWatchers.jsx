@@ -16,12 +16,21 @@ export default function AchievementWatchers() {
   const { unlock } = useAchievements()
   const { done } = useIntro()
 
-  // "Hello, World" shortly after the intro; "Night Owl" for late-night visitors
+  // "Hello, World" once the visitor scrolls past the hero; "Night Owl" for late-night visitors
   useEffect(() => {
     if (!done) return
-    const timers = [setTimeout(() => unlock('hello'), 2600)]
-    if (new Date().getHours() < 5) timers.push(setTimeout(() => unlock('night-owl'), 9000))
-    return () => timers.forEach(clearTimeout)
+    const timers = []
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.6) return
+      window.removeEventListener('scroll', onScroll)
+      timers.push(setTimeout(() => unlock('hello'), 600))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    if (new Date().getHours() < 5) timers.push(setTimeout(() => unlock('night-owl'), 20000))
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      timers.forEach(clearTimeout)
+    }
   }, [done, unlock])
 
   // "Explorer": every major section has passed through the middle of the screen

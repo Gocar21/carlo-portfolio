@@ -7,7 +7,7 @@ import { BUGS } from '../context/BugHuntContext'
 import { useIntro } from '../context/IntroContext'
 
 const SEEN_KEY = 'carlo-portfolio:intro-seen'
-const DURATION = 1700
+const DURATION = 950
 const RING_R = 64 // radius of the progress ring, in px
 const RING_C = 2 * Math.PI * RING_R
 const EASE = [0.76, 0, 0.24, 1]
@@ -36,7 +36,8 @@ const fmt = (v, pos, neg) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? pos : neg}`
 /**
  * Intro: a teal → amber orbit ring fills up while the counter runs and a boot
  * log ticks by. Then the ring opens like an iris and the site appears through
- * it. Shown once per visit; skipped for reduced motion.
+ * it. Shown once per visit; skipped for reduced motion. Any click, key press or
+ * scroll skips straight to the reveal.
  */
 export default function Preloader() {
   const { finish } = useIntro()
@@ -72,28 +73,43 @@ export default function Preloader() {
     const start = performance.now()
     let raf
     let timer
+    let completed = false
+    const complete = () => {
+      if (completed) return
+      completed = true
+      cancelAnimationFrame(raf)
+      clearTimeout(timer)
+      try {
+        sessionStorage.setItem(SEEN_KEY, '1')
+      } catch {
+        // ignore
+      }
+      document.body.style.overflow = ''
+      setCount(100)
+      setPhase('exit')
+      finish() // the hero starts animating while the iris opens
+    }
     const tick = (now) => {
       const t = Math.min(Math.max((now - start) / DURATION, 0), 1)
       setCount(Math.round((1 - Math.pow(1 - t, 3)) * 100))
-      if (t < 1) {
-        raf = requestAnimationFrame(tick)
-      } else {
-        timer = setTimeout(() => {
-          try {
-            sessionStorage.setItem(SEEN_KEY, '1')
-          } catch {
-            // ignore
-          }
-          document.body.style.overflow = ''
-          setPhase('exit')
-          finish() // the hero starts animating while the iris opens
-        }, 280)
-      }
+      if (t < 1) raf = requestAnimationFrame(tick)
+      else timer = setTimeout(complete, 180)
     }
     raf = requestAnimationFrame(tick)
+    // Visitors in a hurry can skip the rest
+    // (a key press only skips; it shouldn't also scroll the page, e.g. Space)
+    const onKey = (e) => {
+      e.preventDefault()
+      complete()
+    }
+    const skipEvents = ['pointerdown', 'wheel', 'touchmove']
+    skipEvents.forEach((type) => window.addEventListener(type, complete, { passive: true }))
+    window.addEventListener('keydown', onKey)
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(timer)
+      skipEvents.forEach((type) => window.removeEventListener(type, complete))
+      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
   }, [phase, finish])
@@ -104,8 +120,8 @@ export default function Preloader() {
     iris.set(RING_R - 3)
     const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 60
     const controls = animate(iris, maxR, {
-      duration: 1.15,
-      delay: 0.18,
+      duration: 0.95,
+      delay: 0.1,
       ease: EASE,
       onComplete: () => setPhase('done'),
     })
@@ -150,9 +166,16 @@ export default function Preloader() {
         className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-6 px-6 py-6 font-mono text-[10px] tracking-[0.2em] text-dim uppercase sm:px-10 sm:py-8"
       >
         <span>
-          {profile.coordinates.label} · {fmt(profile.coordinates.lat, 'N', 'S')} · {fmt(profile.coordinates.lon, 'E', 'W')}
+          {profile.coordinates.label}
+          <span className="hidden sm:inline">
+            {' '}
+            · {fmt(profile.coordinates.lat, 'N', 'S')} · {fmt(profile.coordinates.lon, 'E', 'W')}
+          </span>
         </span>
-        <span className="hidden sm:inline">Building · Testing · Exploring</span>
+        <span className="text-right">
+          <span className="sm:hidden">Tap to skip</span>
+          <span className="hidden sm:inline">Click or press any key to skip</span>
+        </span>
       </motion.div>
 
       {/* Progress ring (it becomes the edge of the iris on exit) */}

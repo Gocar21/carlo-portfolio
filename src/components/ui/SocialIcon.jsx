@@ -1,4 +1,4 @@
-import { Mail, Globe } from 'lucide-react'
+import { FileText, Mail, Globe } from 'lucide-react'
 
 // Brand marks (Lucide no longer ships brand icons).
 const paths = {
@@ -12,6 +12,7 @@ const paths = {
 
 export default function SocialIcon({ id, className = 'size-4' }) {
   if (id === 'email') return <Mail className={className} aria-hidden="true" />
+  if (id === 'resume') return <FileText className={className} aria-hidden="true" />
   const d = paths[id]
   if (!d) return <Globe className={className} aria-hidden="true" />
   return (

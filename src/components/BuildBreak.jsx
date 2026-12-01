@@ -112,10 +112,10 @@ export default function BuildBreak() {
         I build software, and I also break it, on purpose, to make it better.
       </h2>
       <Container>
-        <p aria-hidden="true" className="mb-8 flex items-center gap-3 font-mono text-xs tracking-wide text-bug/90">
-          <span className="text-dim">{'// interlude'}</span>
-          <span className="h-px w-8 bg-bug/50" />
-          two sides of the same job
+        <p aria-hidden="true" className="label-caps mb-8 flex flex-wrap items-center gap-4 text-fg/80">
+          Interlude
+          <span className="h-px w-12 bg-white/20 sm:w-24" />
+          <span className="font-mono tracking-[0.12em] text-bug normal-case">two sides of the same job</span>
         </p>
 
         <div

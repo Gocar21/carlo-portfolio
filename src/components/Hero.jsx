@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, Download, GraduationCap, MapPin } from 'lucide-react'
 import Container from './ui/Container'
 import Magnetic from './ui/Magnetic'
 import ScrambleText from './ui/ScrambleText'
@@ -14,8 +14,8 @@ const EASE = [0.22, 1, 0.36, 1]
 const TAGS = ['Code', 'Test', 'Debug']
 
 const fade = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+  hidden: { opacity: 0, y: 16, filter: 'blur(6px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: { duration: 0.9, ease: EASE } },
 }
 // Headline lines slide up out of a mask
 const rise = {
@@ -123,11 +123,14 @@ export default function Hero() {
           )}
 
           <h1 id="hero-title" className="font-display font-bold text-fg">
-            <motion.span variants={fade} className="label-caps mb-6 flex items-center gap-5 text-fg/90 sm:mb-7">
-              Hello, I'm {profile.firstName}
+            <motion.span
+              variants={fade}
+              className="label-caps mb-6 flex items-center gap-5 text-[11px] tracking-[0.2em] text-fg/90 sm:mb-7 sm:text-xs sm:tracking-[0.32em]"
+            >
+              Hello, I'm {profile.name}
               <motion.span
                 aria-hidden="true"
-                className="h-px w-14 origin-left bg-white/30 sm:w-20"
+                className="hidden h-px w-14 origin-left bg-white/30 sm:block sm:w-20"
                 variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 1.2, ease: EASE, delay: 0.35 } } }}
               />
             </motion.span>
@@ -159,6 +162,18 @@ export default function Hero() {
             finding ways to make software better.
           </motion.p>
 
+          {/* The essentials, for anyone skimming */}
+          <motion.ul variants={fade} aria-label="Quick facts" className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-[13px] text-fg/75">
+            <li className="inline-flex items-center gap-2">
+              <GraduationCap className="size-4 shrink-0 text-accent" aria-hidden="true" />
+              BSIT student · {profile.school}
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
+              {profile.location}
+            </li>
+          </motion.ul>
+
           <motion.div variants={fade} className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
             <a href="#projects" className="group inline-flex items-center gap-5">
               <Magnetic strength={0.4}>
@@ -175,6 +190,16 @@ export default function Hero() {
             >
               Contact me
             </a>
+            {profile.resume && (
+              <a
+                href={profile.resume}
+                download
+                className="label-caps inline-flex items-center gap-2 bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 text-muted transition-[background-size,color] duration-300 hover:bg-[length:100%_1px] hover:text-fg"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                Download CV
+              </a>
+            )}
           </motion.div>
         </motion.div>
 

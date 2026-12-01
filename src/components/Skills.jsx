@@ -1,17 +1,19 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { Suspense, lazy, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { LayoutGrid, Network } from 'lucide-react'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import Spotlight from './ui/Spotlight'
 import HiddenBug from './bughunt/HiddenBug'
-import SkillMap from './SkillMap'
+
+// The map is optional, so it's only downloaded when someone switches to it
+const SkillMap = lazy(() => import('./SkillMap'))
 import { skillGroups } from '../data/skills'
 
 const VIEWS = [
+  { id: 'cards', label: 'Overview', icon: LayoutGrid },
   { id: 'map', label: 'Skill map', icon: Network },
-  { id: 'cards', label: 'Cards', icon: LayoutGrid },
 ]
 
 function SkillCard({ group }) {
@@ -42,7 +44,7 @@ function SkillCard({ group }) {
         {group.items.map((skill) => (
           <li
             key={skill}
-            className="rounded-md border border-line bg-white/[0.03] px-3 py-1.5 text-sm text-fg/85 transition-colors duration-200 hover:border-white/20 hover:text-white"
+            className="rounded-md border border-line bg-white/[0.03] px-3 py-1.5 text-sm text-fg/85 transition-[color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:text-white"
           >
             {skill}
           </li>
@@ -69,7 +71,7 @@ function SkillCards() {
 }
 
 export default function Skills() {
-  const [view, setView] = useState('map')
+  const [view, setView] = useState('cards')
 
   return (
     <section id="skills" aria-labelledby="skills-title" className="relative py-24 md:py-32">
@@ -122,18 +124,30 @@ export default function Skills() {
           </div>
         </div>
 
-        {view === 'map' ? (
-          <>
-            <Reveal className="hidden md:block">
-              <SkillMap />
-            </Reveal>
-            <div className="md:hidden">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={view}
+            initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {view === 'map' ? (
+              <>
+                <div className="hidden md:block">
+                  <Suspense fallback={<div className="h-[34rem] rounded-2xl border border-line bg-surface/40" />}>
+                    <SkillMap />
+                  </Suspense>
+                </div>
+                <div className="md:hidden">
+                  <SkillCards />
+                </div>
+              </>
+            ) : (
               <SkillCards />
-            </div>
-          </>
-        ) : (
-          <SkillCards />
-        )}
+            )}
+          </motion.div>
+        </AnimatePresence>
       </Container>
     </section>
   )

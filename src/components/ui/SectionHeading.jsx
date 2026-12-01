@@ -6,8 +6,14 @@ import ScrambleText from './ScrambleText'
 const EASE = [0.22, 1, 0.36, 1]
 const SECTION_COUNT = 7
 const fade = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+  hidden: { opacity: 0, y: 14, filter: 'blur(6px)' },
+  show: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transitionEnd: { filter: 'none' },
+    transition: { duration: 0.8, ease: EASE },
+  },
 }
 
 /** "ABOUT ME ——— 01 / 07": spaced caps label, a line that draws in, and the section number. */

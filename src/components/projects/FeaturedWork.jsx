@@ -56,15 +56,18 @@ function Segment({ project, i, count, progress, active, onJump }) {
       <button
         type="button"
         onClick={() => onJump(i)}
-        aria-label={`Show project ${i + 1}: ${project.title}`}
         aria-current={active ? 'true' : undefined}
         className="group flex items-center gap-3 py-2"
       >
+        <span className="sr-only">Show project </span>
         <span className={`font-mono text-[11px] transition-colors ${active ? 'text-accent' : 'text-dim group-hover:text-fg'}`}>
           {pad(i + 1)}
         </span>
-        <span className="relative h-px w-10 overflow-hidden bg-white/15 xl:w-14">
+        <span className="relative h-px w-8 overflow-hidden bg-white/15 xl:w-10">
           <motion.span className="absolute inset-0 origin-left bg-accent" style={{ scaleX: fill }} />
+        </span>
+        <span className={`text-[12px] whitespace-nowrap transition-colors ${active ? 'text-fg' : 'text-dim group-hover:text-fg'}`}>
+          {project.title}
         </span>
       </button>
     </li>
@@ -212,7 +215,7 @@ export default function FeaturedWork({ items, onOpen, onActiveChange }) {
   const project = items[active]
 
   return (
-    <div ref={ref} className="relative" style={{ height: `${count * 85 + 15}vh` }}>
+    <div ref={ref} className="relative" style={{ height: `${count * 70 + 15}vh` }}>
       <div className="sticky top-0 isolate flex h-[100svh] flex-col justify-center overflow-hidden">
         {/* Stage panel */}
         <motion.div
@@ -289,7 +292,7 @@ export default function FeaturedWork({ items, onOpen, onActiveChange }) {
         </motion.div>
 
         <Container size="wide" className="absolute inset-x-0 bottom-8">
-          <ol className="flex items-center gap-5" aria-label="Projects">
+          <ol className="flex flex-wrap items-center gap-x-7 gap-y-1" aria-label="Projects">
             {items.map((p, i) => (
               <Segment
                 key={p.id}

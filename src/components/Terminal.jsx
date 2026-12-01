@@ -88,10 +88,8 @@ const projectsOut = () => [
 ]
 
 const contactOut = () => [
-  ln([['email     ', 'accent'], [contact.email || 'coming soon', contact.email ? 'fg' : 'dim']]),
-  ...socials.map((s) =>
-    ln([[s.label.toLowerCase().padEnd(10), 'accent'], [s.url || 'coming soon', s.url ? 'fg' : 'dim']]),
-  ),
+  ...(contact.email ? [ln([['email     ', 'accent'], [contact.email, 'fg']])] : []),
+  ...socials.filter((s) => s.url).map((s) => ln([[s.label.toLowerCase().padEnd(10), 'accent'], [s.url, 'fg']])),
   ln("Run 'goto contact' to send a message.", 'dim'),
 ]
 

@@ -59,27 +59,17 @@ export default function Footer() {
         <div>
           <h2 className="mb-4 font-mono text-xs tracking-wide text-dim uppercase">Elsewhere</h2>
           <ul className="flex gap-2">
-            {socials.map((s) => (
+            {socials.filter((s) => s.url).map((s) => (
               <li key={s.id}>
-                {s.url ? (
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={s.label}
-                    className="grid size-10 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-white/20 hover:text-fg"
-                  >
-                    <SocialIcon id={s.id} />
-                  </a>
-                ) : (
-                  <span
-                    title={`${s.label}: link coming soon`}
-                    className="grid size-10 place-items-center rounded-lg border border-dashed border-line text-dim"
-                  >
-                    <SocialIcon id={s.id} />
-                    <span className="sr-only">{s.label} (link coming soon)</span>
-                  </span>
-                )}
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={s.label}
+                  className="grid size-10 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-white/20 hover:text-fg"
+                >
+                  <SocialIcon id={s.id} />
+                </a>
               </li>
             ))}
           </ul>

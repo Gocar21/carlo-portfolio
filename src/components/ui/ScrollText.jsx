@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 function Word({ children, progress, range, accent, reduce }) {
-  const opacity = useTransform(progress, range, [0.14, 1])
+  // Unlit words stay readable: at least 3:1 contrast for large text
+  const opacity = useTransform(progress, range, [accent ? 0.5 : 0.4, 1])
   return (
     <>
       <motion.span className={accent ? 'text-accent' : undefined} style={{ opacity: reduce ? 1 : opacity }}>

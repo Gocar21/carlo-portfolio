@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import Container from './ui/Container'
 import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import ProjectCard from './projects/ProjectCard'
-import ProjectModal from './projects/ProjectModal'
 import FeaturedWork from './projects/FeaturedWork'
 import { projects } from '../data/projects'
 import { EVENTS } from '../lib/events'
@@ -14,6 +13,8 @@ import { useWindowEvent } from '../hooks/useWindowEvent'
 import { useAchievements } from '../context/AchievementsContext'
 
 const OPENED_KEY = 'carlo-portfolio:opened-projects'
+// The case-study panel is downloaded the first time a project is opened
+const ProjectModal = lazy(() => import('./projects/ProjectModal'))
 
 /* ---------- Phones: cards stack like a deck as you scroll ---------- */
 
@@ -137,7 +138,9 @@ export default function Projects() {
       {createPortal(
         <AnimatePresence>
           {selected && (
-            <ProjectModal key="project-dialog" project={selected} projects={projects} onNavigate={setSelected} onClose={close} />
+            <Suspense key="project-dialog" fallback={null}>
+              <ProjectModal project={selected} projects={projects} onNavigate={setSelected} onClose={close} />
+            </Suspense>
           )}
         </AnimatePresence>,
         document.body,

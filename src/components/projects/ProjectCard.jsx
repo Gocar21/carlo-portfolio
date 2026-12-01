@@ -22,7 +22,7 @@ export function TechList({ tech }) {
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Technologies used">
       {tech.map((t) => (
-        <li key={t} className="rounded bg-white/[0.05] px-2 py-1 font-mono text-[11px] text-muted">
+        <li key={t} className="rounded bg-white/[0.05] px-2 py-1 font-mono text-[11px] text-muted transition-[color,transform] duration-200 hover:-translate-y-0.5 hover:text-fg">
           {t}
         </li>
       ))}
@@ -30,30 +30,14 @@ export function TechList({ tech }) {
   )
 }
 
+/** "View Code" link; appears once `links.code` is set for the project in src/data/projects.js. */
 export function CodeButton({ project, size = 'sm' }) {
-  if (!project.hasCode) return null
   const { code } = project.links
-  const label = (
-    <>
-      <SocialIcon id="github" className="size-3.5" />
-      View Code
-    </>
-  )
-  if (!code) {
-    return (
-      <span
-        className={buttonClasses({ variant: 'ghost', size })}
-        aria-disabled="true"
-        title="Repository link coming soon"
-      >
-        {label}
-        <span className="sr-only">(link coming soon)</span>
-      </span>
-    )
-  }
+  if (!project.hasCode || !code) return null
   return (
     <a href={code} target="_blank" rel="noreferrer" className={buttonClasses({ variant: 'ghost', size })}>
-      {label}
+      <SocialIcon id="github" className="size-3.5" />
+      View Code
     </a>
   )
 }

@@ -174,6 +174,12 @@ function drawGlobe(ctx, { w, h, cx, cy, R, lon0, t, reduce, points, stars }) {
 
 /** Canvas globe. Calls onPin(x, y, visible) every frame so the callout can follow the pin. */
 function Globe({ geo, ready, onPin }) {
+  const readyRef = useRef(ready)
+  readyRef.current = ready
+  const startRef = useRef(null)
+  useEffect(() => {
+    if (ready) startRef.current?.()
+  }, [ready])
   const canvasRef = useRef(null)
   const handleRef = useRef(null)
   const geoRef = useRef(geo)
@@ -235,7 +241,7 @@ function Globe({ geo, ready, onPin }) {
       raf = requestAnimationFrame(loop)
     }
     const start = () => {
-      if (running || reduce) return
+      if (running || reduce || !readyRef.current || !visible) return
       running = true
       scrollY = window.scrollY // ignore scrolling that happened while off-screen
       raf = requestAnimationFrame(loop)
@@ -263,7 +269,13 @@ function Globe({ geo, ready, onPin }) {
       pointerX = null
     }
 
-    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()))
+    let visible = false
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) start()
+      else stop()
+    })
+    startRef.current = start
     io.observe(canvas)
     redrawRef.current = () => !running && frame(performance.now())
     handle.addEventListener('pointerdown', onDown)

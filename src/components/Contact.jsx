@@ -40,8 +40,11 @@ const channels = [
     display: contact.email,
   },
   ...socials,
+  // The CV only shows up once profile.resume is set
+  ...(profile.resume ? [{ id: 'resume', label: 'Résumé / CV', url: profile.resume, display: 'Download PDF' }] : []),
 ]
 
+/** A contact link card (only rendered for channels that have a URL). */
 function ChannelLink({ channel }) {
   const content = (
     <>
@@ -51,19 +54,11 @@ function ChannelLink({ channel }) {
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-fg">{channel.label}</span>
         <span className="block truncate font-mono text-xs text-dim">
-          {channel.url ? channel.display || prettyUrl(channel.url) : 'Link coming soon'}
+          {channel.display || prettyUrl(channel.url)}
         </span>
       </span>
     </>
   )
-
-  if (!channel.url) {
-    return (
-      <div className="glow-card flex items-center gap-4 rounded-xl border border-dashed border-line p-3.5 opacity-70">
-        {content}
-      </div>
-    )
-  }
 
   const external = !channel.url.startsWith('mailto:')
   return (
@@ -312,7 +307,7 @@ export default function Contact() {
               <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
             </h3>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {channels.map((channel) => (
+              {channels.filter((channel) => channel.url).map((channel) => (
                 <li key={channel.id}>
                   <ChannelLink channel={channel} />
                 </li>

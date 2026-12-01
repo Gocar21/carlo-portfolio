@@ -23,6 +23,11 @@ export const profile = {
   // without one, it shows a globe pinned on your area.
   photo: profilePhoto,
 
+  // Your CV/résumé: put the PDF in the public/ folder (e.g. public/carlo-delos-santos-cv.pdf) and set
+  //   resume: '/carlo-delos-santos-cv.pdf'
+  // A "Download CV" button then appears in the hero and the contact section. Leave '' to hide it.
+  resume: '',
+
   // Small status shown in the hero. Change it, or set it to '' to hide it.
   status: 'Open to opportunities',
 
@@ -31,7 +36,7 @@ export const profile = {
 
 /**
  * Contact details. Leave a value empty ('') until you have it.
- * Empty links are shown as "coming soon" instead of broken links.
+ * Empty links are simply hidden on the site until you fill them in.
  */
 export const contact = {
   email: '', // e.g. 'yourname@gmail.com'

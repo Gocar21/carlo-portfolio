@@ -97,11 +97,13 @@ export default function CodeCard() {
                   )
                 })}
               </span>
-              {isLast && <HiddenBug id="about" className="-my-0.5" />}
             </li>
           )
         })}
       </ol>
+      <span className="absolute right-3 bottom-3">
+        <HiddenBug id="about" />
+      </span>
     </div>
   )
 }

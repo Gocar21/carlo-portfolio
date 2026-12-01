@@ -33,7 +33,6 @@ export default function RotatingBadge({ text, label, onClick, className = '' }) 
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
       onPointerEnter={() => (hovered.current = true)}
       onPointerLeave={() => (hovered.current = false)}
       className={`group relative grid size-36 shrink-0 place-items-center rounded-full ${className}`}
@@ -47,6 +46,7 @@ export default function RotatingBadge({ text, label, onClick, className = '' }) 
           <textPath href={`#${id}`}>{text}</textPath>
         </text>
       </motion.svg>
+      <span className="sr-only">{label}</span>
       <span className="relative grid size-16 place-items-center rounded-full bg-accent text-ink shadow-[0_0_44px_-6px_rgb(45_212_191/0.8)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110">
         <ArrowDownRight className="size-6 transition-transform duration-500 group-hover:-rotate-45" aria-hidden="true" />
       </span>

@@ -34,13 +34,15 @@ All content lives in `src/data/`, so you rarely need to touch components.
 
 | File                    | What to edit                                                        |
 | ----------------------- | ------------------------------------------------------------------- |
-| `data/profile.js`       | Name, school, status badge, **photo**, **email**, **social links**  |
+| `data/profile.js`       | Name, school, status badge, **photo**, **CV**, **email**, **social links** |
 | `data/skills.js`        | Skill categories and badges                                         |
 | `data/projects.js`      | Projects, features, tech, **live/code links**, **screenshots**      |
 | `data/journey.js`       | Learning-journey timeline (add `period: '2024'` to show dates)      |
 | `data/navigation.js`    | Navbar / footer links                                               |
 
-**Placeholders:** empty links (`''`) render as "coming soon" instead of broken links. Fill them in when ready.
+**Placeholders:** empty links (`''`) are hidden on the site (no broken or "coming soon" links for visitors). Fill them in when ready and they appear automatically: email, LinkedIn, Facebook, project live/code links, and your CV (`resume` in `data/profile.js`).
+
+**CV / résumé:** put the PDF in `public/` (e.g. `public/carlo-delos-santos-cv.pdf`) and set `resume: '/carlo-delos-santos-cv.pdf'` in `data/profile.js`. A "Download CV" link appears in the hero and in Contact.
 
 **Profile photo:** put e.g. `profile.jpg` in `src/assets/`, then in `data/profile.js`:
 ```js
@@ -73,7 +75,7 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | **Sound effects** (opt-in) | Speaker button in the header | `lib/sound.js` (synthesized, no audio files), `components/SoundEffects.jsx`. Off by default; the choice is remembered. |
 | **Section rail + back-to-top progress ring** | Right edge on wide screens (hidden on the hero) | `components/SectionRail.jsx`. |
 | **Button fill + rolling label, floating glass header, flipping logo** | Buttons, header | `ui/Button.jsx`, `Navbar.jsx`, styles in `index.css`. |
-| **Intro: orbit ring + iris reveal** | First visit per browser session | `components/Preloader.jsx` (`BOOT_LOG`, `DURATION`). A teal → amber ring fills while a boot log ticks by, then opens like an iris onto the site. |
+| **Intro: orbit ring + iris reveal** | First visit per browser session | `components/Preloader.jsx` (`BOOT_LOG`, `DURATION`). A teal → amber ring fills while a boot log ticks by (about a second), then opens like an iris onto the site. Any click, key press or scroll skips it. |
 | **Cursor-proximity letters** | Footer wordmark | `hooks/useProximityWeight.js` (uses the variable Plus Jakarta Sans font). |
 | **Cursor-lit card borders** | Cards across the site | Add the `glow-card` class (plus a rounded corner class) to any card; `components/GlowTracker.jsx` feeds it the pointer position. |
 | **Big outlined section numbers, drawn underlines, rotating badge** | Section headings, About, Contact | `SectionNumber` in `ui/SectionHeading.jsx`, `Highlight` in `About.jsx`, `ui/RotatingBadge.jsx`. |
@@ -89,7 +91,7 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | **Command palette** | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> or the search button | Items in `components/CommandPalette.jsx`. |
 | **Bug Smasher mini-game** | Playground, terminal `play`, palette | `components/game/BugSmasher.jsx` (round length, points, ranks at the top). Best score is saved in the visitor's browser. |
 | **Debug Mode easter egg** | Konami code ↑↑↓↓←→←→BA, terminal `debug`, palette | `components/DebugMode.jsx`. |
-| **Skill map** | Skills section (tablet & desktop) | Built automatically from `data/skills.js`; "used in" comes from project `tech` and journey `tags`. |
+| **Skills overview + skill map** | Skills section | Opens on an easy-to-scan overview of every skill group; the optional interactive map (tablet & desktop) is built from `data/skills.js`, with "used in" from project `tech` and journey `tags`. |
 | 3D card tilt, scroll progress bar | Project cards, top of page | Disabled automatically for "reduce motion" users. |
 | **Smooth scrolling** (Lenis) | Desktop mouse/trackpad | `lib/smoothScroll.js`. Off on touch devices and for reduced motion. Add `data-lenis-prevent` to any element that needs its own inner scrolling. |
 | **Custom cursor** | Desktop | `components/Cursor.jsx`: a ring with a small orbiting satellite (faster over links). Opt elements in with `data-cursor="view"` + `data-cursor-label="Open"`. |

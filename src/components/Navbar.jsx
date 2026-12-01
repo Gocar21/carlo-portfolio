@@ -148,9 +148,8 @@ export default function Navbar() {
               href="#home"
               onClick={() => setOpen(false)}
               className="group flex min-w-0 items-center gap-3 rounded-md"
-              aria-label={`${profile.name}, back to top`}
             >
-              <span className="logo-flip size-8 shrink-0">
+              <span aria-hidden="true" className="logo-flip size-8 shrink-0">
                 <span className="logo-flip-inner relative grid size-full">
                   <span className="logo-face absolute inset-0 grid place-items-center rounded-full border border-white/15 font-display text-[11px] font-bold tracking-tight text-fg">
                     {profile.initials}
@@ -164,6 +163,9 @@ export default function Navbar() {
                 <span className="sm:hidden">{profile.firstName}</span>
                 <span className="hidden sm:inline">Carlo Delos Santos</span>
               </span>
+              {/* At tablet widths only the monogram shows, so name the link for screen readers */}
+              <span className="sr-only hidden md:inline xl:hidden">{profile.name}</span>
+              <span className="sr-only">, back to top</span>
             </a>
 
             <span aria-hidden="true" className="hidden h-6 w-px bg-white/15 xl:block" />
@@ -191,10 +193,10 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => emit(EVENTS.openPalette)}
-              aria-label="Open command palette"
               className="grid size-10 place-items-center rounded-full border border-white/12 text-muted transition-colors hover:border-white/25 hover:text-fg md:hidden lg:flex lg:h-9 lg:w-auto lg:gap-2 lg:px-3.5"
             >
               <Search className="size-4" aria-hidden="true" />
+              <span className="sr-only">Open command palette</span>
               <kbd className="hidden font-mono text-[11px] text-dim lg:inline">{isMac ? '⌘' : 'Ctrl'} K</kbd>
             </button>
             <div className="hidden md:block">
@@ -229,10 +231,11 @@ export default function Navbar() {
             id="mobile-menu"
             data-lenis-prevent
             className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-ink/95 backdrop-blur-xl md:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            // Opens as a circle growing out of the menu button
+            initial={{ clipPath: 'circle(0% at 92% 0%)' }}
+            animate={{ clipPath: 'circle(150% at 92% 0%)' }}
+            exit={{ clipPath: 'circle(0% at 92% 0%)' }}
+            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
           >
             <Container as="nav" aria-label="Mobile" className="flex min-h-full flex-col py-8">
               <motion.ul
