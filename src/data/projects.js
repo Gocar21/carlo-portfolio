@@ -1,5 +1,6 @@
 /**
- * Featured projects.
+ * Featured projects. The order here is the order on the site: the first one is
+ * featured first (currently the thesis project).
  *
  * - `status`: short tag shown on the card ('Desktop App', 'Proposal', ...)
  * - `isProposal`: true marks it clearly as a proposal/concept, not a finished app
@@ -11,6 +12,30 @@
  *   While empty, an illustrated preview (`cover`) is shown instead.
  */
 export const projects = [
+  {
+    id: 'ar-library',
+    title: 'AR & AI Library System',
+    fullTitle: 'AR-Based and AI-Assisted Library Resource Management System',
+    subtitle: 'Library Resource Management',
+    status: 'Thesis Project',
+    isProposal: true,
+    description:
+      "The thesis project I'm part of: a library resource management system that aims to improve how library resources are found and managed through artificial intelligence and augmented reality.",
+    featuresLabel: 'Proposed features',
+    features: [
+      'AI-powered book search assistant',
+      'Book recommendations',
+      'AR-based shelf navigation',
+      'Book availability tracking',
+      'Library analytics dashboard',
+    ],
+    tech: ['Mobile Development', 'AI', 'Augmented Reality', 'Database Management'],
+    links: { live: '', code: '' },
+    hasCode: false,
+    image: null,
+    cover: 'library',
+    accent: '#a78bfa',
+  },
   {
     id: 'carlo-cafe',
     title: 'Carlo Cafe',
@@ -33,30 +58,6 @@ export const projects = [
     image: null,
     cover: 'pos',
     accent: '#f5a33b',
-  },
-  {
-    id: 'ar-library',
-    title: 'AR & AI Library System',
-    fullTitle: 'AR-Based and AI-Assisted Library Resource Management System',
-    subtitle: 'Library Resource Management',
-    status: 'Proposal',
-    isProposal: true,
-    description:
-      'An academic project proposal that aims to improve library resource management through artificial intelligence and augmented reality.',
-    featuresLabel: 'Proposed features',
-    features: [
-      'AI-powered book search assistant',
-      'Book recommendations',
-      'AR-based shelf navigation',
-      'Book availability tracking',
-      'Library analytics dashboard',
-    ],
-    tech: ['Mobile Development', 'AI', 'Augmented Reality', 'Database Management'],
-    links: { live: '', code: '' },
-    hasCode: false,
-    image: null,
-    cover: 'library',
-    accent: '#a78bfa',
   },
   {
     id: 'bac-tracking',
