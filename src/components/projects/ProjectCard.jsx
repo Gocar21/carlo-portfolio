@@ -8,7 +8,7 @@ import ProjectCover from './ProjectCover'
 export function StatusTag({ project }) {
   return (
     <span
-      className={`rounded-md border px-2 py-0.5 font-mono text-[11px] ${
+      className={`shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] whitespace-nowrap ${
         project.isProposal ? 'border-amber-300/25 bg-amber-300/[0.06] text-amber-200/90' : 'border-line text-muted'
       }`}
     >

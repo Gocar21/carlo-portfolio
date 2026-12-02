@@ -1,3 +1,7 @@
+import libraryShot from '../assets/projects/library-system.webp'
+import cafeShot from '../assets/projects/carlo-cafe.webp'
+import marinShot from '../assets/projects/marin.webp'
+
 /**
  * Featured projects. The order here is the order on the site: the first one is
  * featured first (currently the thesis project).
@@ -6,35 +10,38 @@
  * - `isProposal`: true marks it clearly as a proposal/concept, not a finished app
  * - `links.live` / `links.code`: leave '' until you have real URLs
  * - `hasCode`: false hides the "View Code" button entirely
- * - `accent`: the project's color (its illustration, card glow and the section tint while it's on stage)
- * - `image`: import a screenshot from src/assets and assign it here, e.g.
- *     import cafeShot from '../assets/carlo-cafe.png'   ->   image: cafeShot
- *   While empty, an illustrated preview (`cover`) is shown instead.
+ * - `accent`: the project's color (card glow, borders and the section tint while it's on stage)
+ * - `image`: a screenshot imported from src/assets/projects (1600 × 1000 works well),
+ *   with `imageCaption` saying what it shows. Without one, an illustrated preview
+ *   (`cover`) is shown instead.
  */
 export const projects = [
   {
-    id: 'ar-library',
-    title: 'AR & AI Library System',
-    fullTitle: 'AR-Based and AI-Assisted Library Resource Management System',
-    subtitle: 'Library Resource Management',
+    id: 'library-system',
+    title: 'BU Polangui Library System',
+    fullTitle: 'Library Resource Management System for Bicol University Polangui',
+    subtitle: 'Library Resource Management System',
     status: 'Thesis Project',
-    isProposal: true,
+    isProposal: false,
     description:
-      "The thesis project I'm part of: a library resource management system that aims to improve how library resources are found and managed through artificial intelligence and augmented reality.",
-    featuresLabel: 'Proposed features',
+      "The thesis project I'm part of: a live web system the BU Polangui library staff use to manage the book catalog, check whether each degree program has enough books for its students and curriculum, and turn the results into accreditation reports.",
     features: [
-      'AI-powered book search assistant',
-      'Book recommendations',
-      'AR-based shelf navigation',
-      'Book availability tracking',
-      'Library analytics dashboard',
+      'Book catalog: browse, search, filter, add and edit books per program and topic',
+      'Excel import for whole book lists at once',
+      'AI Smart Scan: a photo of a book cover fills in the book form',
+      'Collection analysis: enrollment vs. books per program and subject',
+      'Narrative reports for accreditation, exported to PDF, Word and Excel',
+      'Library Assistant chatbot that answers questions about the collection',
+      'Staff change requests that the main librarian approves',
+      'Role-based access and a permanent activity log',
     ],
-    tech: ['Mobile Development', 'AI', 'Augmented Reality', 'Database Management'],
-    links: { live: '', code: '' },
+    tech: ['PHP', 'JavaScript', 'Bootstrap', 'Firebase', 'Cloud Firestore', 'Google Gemini', 'Vercel'],
+    links: { live: 'https://bu-pol-library-resource-management.vercel.app', code: '' },
     hasCode: false,
-    image: null,
+    image: libraryShot,
+    imageCaption: 'Live site · sign-in page',
     cover: 'library',
-    accent: '#a78bfa',
+    accent: '#4cb5d6',
   },
   {
     id: 'carlo-cafe',
@@ -55,7 +62,8 @@ export const projects = [
     tech: ['Python', 'CustomTkinter', 'JSON'],
     links: { live: '', code: '' },
     hasCode: true,
-    image: null,
+    image: cafeShot,
+    imageCaption: 'Screenshot · register screen',
     cover: 'pos',
     accent: '#f5a33b',
   },
@@ -95,9 +103,16 @@ export const projects = [
     tech: ['HTML', 'CSS', 'JavaScript'],
     links: { live: '', code: '' },
     hasCode: true,
-    image: null,
+    image: marinShot,
+    imageCaption: 'Screenshot · store selection page',
     cover: 'marin',
     accent: '#4ade80',
     bug: 'projects', // a hidden Bug Hunt bug lives on this card
   },
 ]
+
+/** Caption under a project's preview: what the screenshot shows, or what kind of illustration it is. */
+export function previewCaption(project) {
+  if (project.image) return project.imageCaption ?? 'Screenshot'
+  return project.isProposal ? 'Concept illustration · proposal stage' : 'Illustrated preview · screenshot coming soon'
+}

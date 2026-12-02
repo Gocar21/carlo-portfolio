@@ -49,7 +49,7 @@ All content lives in `src/data/`, so you rarely need to touch components.
 import profilePhoto from '../assets/profile.jpg'   // replace the `const profilePhoto = null` line
 ```
 
-**Project screenshots:** put an image in `src/assets/`, import it in `data/projects.js`, and set `image: yourImport` on that project. Until then, an illustrated preview is shown.
+**Project screenshots:** real front pages are in `src/assets/projects/` (1600 × 1000 WebP): the library system's live sign-in page, the Carlo Café POS register screen and the M.A.R.I.N store-selection page. To add or replace one, put the image there, import it in `data/projects.js`, set `image` and a short `imageCaption`. Projects without one (the BAC proposal) show a labelled concept illustration.
 
 **Your photo is the single biggest upgrade you can make.** It replaces the globe in the hero (inside the glowing rings, color-graded teal/amber automatically) and appears on the hanging ID badge in Contact. A shoulders-up photo on a dark background works best.
 

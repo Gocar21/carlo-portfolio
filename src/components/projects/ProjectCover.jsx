@@ -1,5 +1,5 @@
 /**
- * Illustrated previews shown until real screenshots are added
+ * A project's screenshot, or an illustrated preview when there isn't one yet
  * (set `image` on a project in src/data/projects.js). They are drawn in
  * each project's `accent` color.
  */
@@ -134,10 +134,10 @@ export default function ProjectCover({ project, className = '' }) {
       {project.image ? (
         <img
           src={project.image}
-          alt={`Screenshot of ${project.title}`}
+          alt={`${project.title}: ${project.imageCaption ?? 'screenshot'}`}
           loading="lazy"
           decoding="async"
-          className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="size-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
       ) : (
         <>

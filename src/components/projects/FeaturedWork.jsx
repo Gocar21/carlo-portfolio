@@ -15,6 +15,7 @@ import HiddenBug from '../bughunt/HiddenBug'
 import ProjectCover from './ProjectCover'
 import { CodeButton, StatusTag, TechList } from './ProjectCard'
 import { smoothScrollToY } from '../../lib/smoothScroll'
+import { previewCaption } from '../../data/projects'
 
 const EASE = [0.22, 1, 0.36, 1]
 const pad = (n) => String(n).padStart(2, '0')
@@ -168,7 +169,7 @@ function ShowcaseCard({ items, active, onOpen }) {
       )}
 
       <p className="mt-4 flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.18em] text-dim uppercase">
-        <span>{project.image ? 'Screenshot' : 'Illustrated preview · screenshots coming soon'}</span>
+        <span>{previewCaption(project)}</span>
         <span className="hidden xl:inline">Click to open</span>
       </p>
     </div>

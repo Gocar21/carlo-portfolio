@@ -5,6 +5,7 @@ import { buttonClasses } from '../ui/Button'
 import ProjectCover from './ProjectCover'
 import { StatusTag, TechList, CodeButton } from './ProjectCard'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { previewCaption } from '../../data/projects'
 
 const pad = (n) => String(n).padStart(2, '0')
 const EASE = [0.22, 1, 0.36, 1]
@@ -162,7 +163,7 @@ export default function ProjectModal({ project, projects, onNavigate, onClose })
                 <ProjectCover project={project} />
               </div>
               <p className="mt-3 font-mono text-[10px] tracking-[0.18em] text-dim uppercase">
-                {project.image ? 'Screenshot' : 'Illustrated preview · screenshots coming soon'}
+                {previewCaption(project)}
               </p>
             </motion.div>
 
