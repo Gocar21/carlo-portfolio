@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Info, X } from 'lucide-react'
 import { buttonClasses } from '../ui/Button'
 import ProjectCover from './ProjectCover'
-import { StatusTag, TechList, CodeButton } from './ProjectCard'
+import { Highlights, StageSteps, StatusTag, TechList, CodeButton } from './ProjectCard'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { previewCaption } from '../../data/projects'
 
@@ -182,6 +182,16 @@ export default function ProjectModal({ project, projects, onNavigate, onClose })
               <motion.p variants={rise} className="mt-5 text-[17px] leading-relaxed font-light text-pretty text-muted">
                 {project.description}
               </motion.p>
+
+              <motion.div variants={rise} className="mt-7">
+                <StageSteps project={project} />
+              </motion.div>
+
+              {project.highlights && (
+                <motion.div variants={rise} className="mt-7">
+                  <Highlights project={project} />
+                </motion.div>
+              )}
 
               {project.isProposal && (
                 <motion.p

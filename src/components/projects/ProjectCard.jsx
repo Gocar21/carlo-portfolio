@@ -4,16 +4,88 @@ import HiddenBug from '../bughunt/HiddenBug'
 import { buttonClasses } from '../ui/Button'
 import SocialIcon from '../ui/SocialIcon'
 import ProjectCover from './ProjectCover'
+import { STAGES, projectStage } from '../../data/projects'
 
 export function StatusTag({ project }) {
+  const live = Boolean(project.links.live)
   return (
-    <span
-      className={`shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] whitespace-nowrap ${
-        project.isProposal ? 'border-amber-300/25 bg-amber-300/[0.06] text-amber-200/90' : 'border-line text-muted'
-      }`}
-    >
-      {project.status}
+    <span className="flex shrink-0 items-center gap-2">
+      <span
+        className={`rounded-md border px-2 py-0.5 font-mono text-[11px] whitespace-nowrap ${
+          project.isProposal ? 'border-amber-300/25 bg-amber-300/[0.06] text-amber-200/90' : 'border-line text-muted'
+        }`}
+      >
+        {project.status}
+      </span>
+      {live && (
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-ok/25 bg-ok/[0.06] px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-ok">
+          <span aria-hidden="true" className="live-dot size-1.5 rounded-full bg-ok" />
+          Live
+        </span>
+      )}
     </span>
+  )
+}
+
+/** At-a-glance numbers for a project, as small tiles (big value, short label). */
+export function Highlights({ project, compact = false }) {
+  const items = project.highlights ?? []
+  if (!items.length) return null
+  return (
+    <dl className={`grid gap-2 ${compact ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'}`}>
+      {items.map((h) => (
+        <div
+          key={h.label}
+          className={`flex flex-col-reverse justify-end rounded-xl border border-white/[0.07] bg-white/[0.025] ${compact ? 'px-3 py-2.5' : 'p-4'}`}
+        >
+          <dt className={`leading-snug text-muted ${compact ? 'mt-1 text-[11px]' : 'mt-1.5 text-[13px]'}`}>{h.label}</dt>
+          <dd
+            className={`font-display font-bold tracking-[-0.03em] tabular-nums ${compact ? 'text-xl' : 'text-[1.75rem] leading-none'}`}
+            style={{ color: project.accent }}
+          >
+            {h.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** Where the project is (Planned → Built → Live), shown as connected steps. */
+export function StageSteps({ project }) {
+  const current = projectStage(project)
+  return (
+    <ol className="flex items-center" aria-label="Project stage">
+      {STAGES.map((stage, i) => {
+        const done = i <= current
+        return (
+          <li key={stage} className="flex items-center" aria-current={i === current ? 'step' : undefined}>
+            {i > 0 && (
+              <span
+                aria-hidden="true"
+                className="mx-2 h-px w-8 sm:w-12"
+                style={{ background: done ? project.accent : 'rgb(255 255 255 / 0.12)' }}
+              />
+            )}
+            <span className={`flex items-center gap-2 text-[13px] ${done ? 'text-fg' : 'text-dim'}`}>
+              <span
+                aria-hidden="true"
+                className="grid size-5 place-items-center rounded-full border text-[10px] font-semibold"
+                style={
+                  done
+                    ? { background: project.accent, borderColor: project.accent, color: '#06090b' }
+                    : { borderColor: 'rgb(255 255 255 / 0.18)' }
+                }
+              >
+                {done ? '✓' : i + 1}
+              </span>
+              {stage}
+              <span className="sr-only">{i === current ? '(current)' : done ? '(done)' : '(not yet)'}</span>
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -100,6 +172,12 @@ export default function ProjectCard({ project, index, total, onOpen }) {
         </div>
         <h3 className="font-display text-xl font-semibold tracking-tight text-fg sm:text-2xl">{project.title}</h3>
         <p className="mt-3 text-[15px] leading-relaxed text-pretty text-muted">{project.description}</p>
+
+        {project.highlights && (
+          <div className="mt-5">
+            <Highlights project={project} compact />
+          </div>
+        )}
 
         <div className="mt-5">
           <TechList tech={project.tech} />

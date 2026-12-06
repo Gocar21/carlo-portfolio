@@ -49,7 +49,9 @@ All content lives in `src/data/`, so you rarely need to touch components.
 import profilePhoto from '../assets/profile.jpg'   // replace the `const profilePhoto = null` line
 ```
 
-**Project screenshots:** real front pages are in `src/assets/projects/` (1600 × 1000 WebP): the library system's live sign-in page, the Carlo Café POS register screen and the M.A.R.I.N store-selection page. To add or replace one, put the image there, import it in `data/projects.js`, set `image` and a short `imageCaption`. Projects without one (the BAC proposal) show a labelled concept illustration.
+**Project screenshots:** real front pages are in `src/assets/projects/` (1600 × 1000 WebP): the library system's live sign-in page, the CoolFix dashboard (with its built-in sample data), the Hapag weekly meal plan, the Carlo Café POS register screen and the M.A.R.I.N store-selection page. To add or replace one, put the image there, import it in `data/projects.js`, set `image` and a short `imageCaption`. Projects without one (the BAC proposal) show a labelled concept illustration.
+
+**Featured vs. more projects:** `featured: true` puts a project on the main stage; the others are listed under "More projects" right after it (a sideways row on phones where the next card peeks in). `highlights` adds up to three at-a-glance number tiles to a project.
 
 **Your photo is the single biggest upgrade you can make.** It replaces the globe in the hero (inside the glowing rings, color-graded teal/amber automatically) and appears on the hanging ID badge in Contact. A shoulders-up photo on a dark background works best.
 
@@ -62,8 +64,8 @@ import profilePhoto from '../assets/profile.jpg'   // replace the `const profile
 | Feature | Where | How to customize |
 | --- | --- | --- |
 | **Orbit hero** | Hero | `components/HeroOrbit.jsx`: a dotted globe pinned on your area (drag to spin; it drifts back home), glowing teal → amber rings with traveling lights, twinkling stars, drifting specks and a coordinates callout that follows the pin. Layers shift with the cursor for depth, and scrolling gives the globe a turn. With a profile photo, your portrait takes the globe's place. |
-| **Featured work showcase** | Projects (desktop) | `components/projects/FeaturedWork.jsx`. The section pins while you scroll and each project takes the stage in turn (`01 / 04` counter, wipe transitions, progress buttons to jump). On the way in, the stage grows from a rounded card to full screen. Phones get a stacking card deck, tablets and reduced motion a grid. |
-| **Case-study panel** | "View project" anywhere | `components/projects/ProjectModal.jsx`. Slides in from the right (bottom sheet on phones) with the preview, numbered features and tech; previous/next buttons and the ← → keys move between projects. |
+| **Featured work showcase** | Projects (desktop) | `components/projects/FeaturedWork.jsx`. The section pins while you scroll and each project takes the stage in turn (`01 / 04` counter, wipe transitions, progress buttons to jump) for the `featured` projects; the rest follow in a compact "More projects" list. On the way in, the stage grows from a rounded card to full screen. Phones get a stacking card deck, tablets and reduced motion a grid. |
+| **Case-study panel** | "View project" anywhere | `components/projects/ProjectModal.jsx`. Slides in from the right (bottom sheet on phones) with the preview, a Planned → Built → Live stage line, highlight tiles, numbered features and tech; previous/next buttons and the ← → keys move between projects. |
 | **Hanging ID badge** | Contact | `components/IdBadge.jsx`. Drops in when scrolled to; drag & throw (mouse), click/tap to flip; "Say hi" on the back jumps to the form. Text comes from `data/profile.js`. |
 | **Build / Break lens** | Between Projects and QA | `components/BuildBreak.jsx`. The cursor reveals the hidden "I BREAK SOFTWARE." layer; on touch it drifts and a tap reveals it. |
 | **Achievements** | Toasts + trophy case (Playground, footer, palette, terminal `achievements`) | List in `data/achievements.js`; unlock anywhere with `useAchievements().unlock('id')`. Saved in the visitor's browser. |

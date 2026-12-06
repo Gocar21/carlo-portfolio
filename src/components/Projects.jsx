@@ -6,7 +6,8 @@ import SectionHeading from './ui/SectionHeading'
 import Reveal from './ui/Reveal'
 import ProjectCard from './projects/ProjectCard'
 import FeaturedWork from './projects/FeaturedWork'
-import { projects } from '../data/projects'
+import MoreWork from './projects/MoreWork'
+import { featuredProjects, moreProjects, projects } from '../data/projects'
 import { EVENTS } from '../lib/events'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useWindowEvent } from '../hooks/useWindowEvent'
@@ -121,18 +122,26 @@ export default function Projects() {
           index="03"
           label="Selected work"
           title="Things I've *Built*"
-          description="A mix of working applications and system proposals from my studies, each one a chance to learn something new."
+          description="Live web apps people can use today, plus desktop software and system proposals from my studies. The main ones come first; the rest are just below."
           spacing={showcase ? 'mb-0' : 'mb-12 md:mb-16'}
         />
       </Container>
 
       {showcase ? (
-        <FeaturedWork items={projects} onOpen={setSelected} onActiveChange={handleActive} />
+        <FeaturedWork items={featuredProjects} onOpen={setSelected} onActiveChange={handleActive} />
       ) : (
-        <Container className="pb-24 md:pb-32">
-          {isPhone ? <CardStack items={projects} onOpen={setSelected} /> : <CardGrid items={projects} onOpen={setSelected} />}
+        <Container className="pb-16 md:pb-20">
+          {isPhone ? (
+            <CardStack items={featuredProjects} onOpen={setSelected} />
+          ) : (
+            <CardGrid items={featuredProjects} onOpen={setSelected} />
+          )}
         </Container>
       )}
+
+      <Container size={showcase ? 'wide' : 'default'} className={`pb-24 md:pb-32 ${showcase ? 'pt-20' : ''}`}>
+        <MoreWork items={moreProjects} onOpen={setSelected} isPhone={isPhone} />
+      </Container>
 
       {/* Rendered at the top level of the page so it sits above the header and side rail */}
       {createPortal(

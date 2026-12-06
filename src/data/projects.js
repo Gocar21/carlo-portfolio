@@ -1,10 +1,17 @@
 import libraryShot from '../assets/projects/library-system.webp'
 import cafeShot from '../assets/projects/carlo-cafe.webp'
 import marinShot from '../assets/projects/marin.webp'
+import coolfixShot from '../assets/projects/coolfix.webp'
+import hapagShot from '../assets/projects/hapag.webp'
 
 /**
- * Featured projects. The order here is the order on the site: the first one is
+ * Projects. The order here is the order on the site: the first one is
  * featured first (currently the thesis project).
+ *
+ * - `featured`: true puts the project on the main stage (pinned showcase on desktop,
+ *   card deck on phones). The rest are listed under "More projects" right after it,
+ *   so the strongest work comes first and the list stays short.
+ * - `highlights`: up to 4 at-a-glance numbers ({ value, label }) shown as tiles
  *
  * - `status`: short tag shown on the card ('Desktop App', 'Proposal', ...)
  * - `isProposal`: true marks it clearly as a proposal/concept, not a finished app
@@ -38,10 +45,81 @@ export const projects = [
     tech: ['PHP', 'JavaScript', 'Bootstrap', 'Firebase', 'Cloud Firestore', 'Google Gemini', 'Vercel'],
     links: { live: 'https://bu-pol-library-resource-management.vercel.app', code: '' },
     hasCode: false,
+    featured: true,
+    highlights: [
+      { value: '3', label: 'Report formats: PDF, Word, Excel' },
+      { value: 'AI', label: 'Cover scan and library chatbot' },
+    ],
     image: libraryShot,
     imageCaption: 'Live site · sign-in page',
     cover: 'library',
     accent: '#4cb5d6',
+  },
+  {
+    id: 'coolfix',
+    title: 'CoolFix',
+    fullTitle: 'CoolFix: Repair Business Manager with a Customer Portal',
+    subtitle: 'Repair Business Manager',
+    status: 'Web App',
+    isProposal: false,
+    description:
+      'A calendar-centered system for a one-person aircon, refrigerator and water pump repair business: jobs, customers and money in one place, plus a portal where customers book a visit, follow it and pay.',
+    features: [
+      'Calendar with month, week, day and agenda views; drag a booking to reschedule, with Undo',
+      'Overlap checks that count travel time, rest days and emergency slots',
+      'Daily schedule with Google Maps directions for the whole route',
+      'Linked customers, equipment, service requests and job orders',
+      'Quotations, invoices, payments (Cash, GCash, Maya), expenses and reports',
+      'Customer portal: sign up with a cellphone number, book free times, track the visit, message the technician',
+      'Phone alerts (Web Push) and home-screen install for the app and the portal',
+      'Sign-in limits against password guessing and prank bookings',
+    ],
+    tech: ['PHP', 'JavaScript', 'HTML', 'CSS', 'MySQL', 'PostgreSQL', 'Vercel', 'Web Push'],
+    links: { live: 'https://coolfix-app.vercel.app', code: 'https://github.com/Gocar21/coolfix' },
+    hasCode: true,
+    featured: true,
+    highlights: [
+      { value: '2', label: 'Apps: technician + customer portal' },
+      { value: '4', label: 'Calendar views' },
+      { value: '24', label: 'Database tables' },
+    ],
+    image: coolfixShot,
+    imageCaption: 'Screenshot · dashboard with sample data',
+    cover: 'pos',
+    accent: '#22d3ee',
+  },
+  {
+    id: 'hapag',
+    title: 'Hapag',
+    fullTitle: 'Hapag: Weekly Filipino Meal Planner in Pesos',
+    subtitle: 'Budget Meal Planner',
+    status: 'Web App',
+    isProposal: false,
+    description:
+      'Type your weekly food budget, how many are eating and where you shop. Hapag plans seven days of Filipino dishes that fit the budget and makes a shopping list priced for your store.',
+    features: [
+      'Plans breakfast, lunch and dinner for the week within the budget',
+      'Lock dishes to keep, swap one for a cheaper dish, or shuffle the rest',
+      'Shopping list priced per store, or split between two stores',
+      'Tipid tips: store comparison with fare, cheaper swaps, leftovers to use',
+      '"My prices" replace the estimates everywhere',
+      '"What can I cook?" from what is already in the kitchen',
+      'Excel and Word downloads built in the browser, with no libraries',
+      'Text sizes, four themes, keyboard and screen-reader support, works offline',
+    ],
+    tech: ['JavaScript', 'HTML', 'CSS', 'Service Worker', 'Google Sign-In', 'Vercel'],
+    links: { live: 'https://hapag-psi.vercel.app', code: 'https://github.com/Gocar21/hapag' },
+    hasCode: true,
+    featured: true,
+    highlights: [
+      { value: '52', label: 'Dishes to plan from' },
+      { value: '8', label: 'Stores priced' },
+      { value: '0', label: 'Frameworks or build steps' },
+    ],
+    image: hapagShot,
+    imageCaption: 'Screenshot · weekly meal plan',
+    cover: 'marin',
+    accent: '#a78bfa',
   },
   {
     id: 'carlo-cafe',
@@ -62,6 +140,7 @@ export const projects = [
     tech: ['Python', 'CustomTkinter', 'JSON'],
     links: { live: '', code: '' },
     hasCode: true,
+    featured: true,
     image: cafeShot,
     imageCaption: 'Screenshot · register screen',
     cover: 'pos',
@@ -110,6 +189,19 @@ export const projects = [
     bug: 'projects', // a hidden Bug Hunt bug lives on this card
   },
 ]
+
+export const featuredProjects = projects.filter((p) => p.featured)
+export const moreProjects = projects.filter((p) => !p.featured)
+
+/**
+ * Where a project is, as connected steps: Planned → Built → Live.
+ * Returns the index of the current step.
+ */
+export const STAGES = ['Planned', 'Built', 'Live']
+export function projectStage(project) {
+  if (project.isProposal) return 0
+  return project.links.live ? 2 : 1
+}
 
 /** Caption under a project's preview: what the screenshot shows, or what kind of illustration it is. */
 export function previewCaption(project) {

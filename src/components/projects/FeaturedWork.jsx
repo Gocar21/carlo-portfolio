@@ -13,7 +13,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Container from '../ui/Container'
 import HiddenBug from '../bughunt/HiddenBug'
 import ProjectCover from './ProjectCover'
-import { CodeButton, StatusTag, TechList } from './ProjectCard'
+import { CodeButton, Highlights, StatusTag, TechList } from './ProjectCard'
 import { smoothScrollToY } from '../../lib/smoothScroll'
 import { previewCaption } from '../../data/projects'
 
@@ -267,6 +267,11 @@ export default function FeaturedWork({ items, onOpen, onActiveChange }) {
                 <motion.p variants={textItem} className="mt-6 max-w-md text-lg leading-relaxed font-light text-pretty text-muted">
                   {project.description}
                 </motion.p>
+                {project.highlights && (
+                  <motion.div variants={textItem} className="mt-6 max-w-md">
+                    <Highlights project={project} compact />
+                  </motion.div>
+                )}
                 <motion.div variants={textItem} className="mt-6">
                   <TechList tech={project.tech} />
                 </motion.div>

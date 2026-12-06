@@ -720,6 +720,56 @@ html {
   }
 }
 
+/* "Live" badge: a soft ring pulses out of the dot */
+.live-dot {
+  box-shadow: 0 0 0 0 rgb(74 222 128 / 0.6);
+  animation: live-pulse 2.2s ease-out infinite;
+}
+@keyframes live-pulse {
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgb(74 222 128 / 0);
+  }
+}
+
+/* A row that scrolls sideways on phones; the next card peeks in so it's clear there's more */
+.peek-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  scroll-padding-inline: 1.25rem;
+}
+.peek-row::-webkit-scrollbar {
+  display: none;
+}
+.peek-row > * {
+  scroll-snap-align: start;
+}
+
+/*
+ * People who turn transparency down in their system settings (or devices that can't blur)
+ * get solid panels instead of frosted glass, so text never sits on a busy, see-through layer.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  [class*='backdrop-blur'] {
+    backdrop-filter: none !important;
+  }
+  [class*='backdrop-blur']:not([class*='bg-black']) {
+    background-color: var(--color-surface) !important;
+  }
+  /* Dimmed backdrops behind dialogs: darker instead of blurred */
+  [class*='backdrop-blur'][class*='bg-black'] {
+    background-color: rgb(0 0 0 / 0.85) !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [class*='backdrop-blur']:not([class*='bg-black']) {
+    background-color: var(--color-surface) !important;
+  }
+  [class*='backdrop-blur'][class*='bg-black'] {
+    background-color: rgb(0 0 0 / 0.85) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

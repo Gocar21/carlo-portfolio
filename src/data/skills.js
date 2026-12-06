@@ -10,7 +10,7 @@ export const skillGroups = [
     id: 'languages',
     title: 'Programming Languages',
     icon: CodeXml,
-    items: ['C++', 'Java', 'JavaScript', 'Python'],
+    items: ['C++', 'Java', 'JavaScript', 'Python', 'PHP'],
   },
   {
     id: 'web',
@@ -22,7 +22,7 @@ export const skillGroups = [
     id: 'database',
     title: 'Database Management',
     icon: Database,
-    items: ['MySQL', 'SQL', 'MongoDB', 'Microsoft Access'],
+    items: ['MySQL', 'PostgreSQL', 'SQL', 'MongoDB', 'Microsoft Access'],
   },
   {
     id: 'tools',
